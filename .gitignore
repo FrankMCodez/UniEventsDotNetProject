@@ -1,0 +1,28 @@
+# .NET (Visual Studio)
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Front end (VS Code)
+node_modules/
+dist/
+coverage/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Uploaded posters and published front end (created at run time)
+backend/UniEventsAPI/Uploads/
+backend/UniEventsAPI/wwwroot/
+
+# Secrets and local settings
+*.env
+.env.*
+appsettings.*.local.json
+
+# OS files
+Thumbs.db
+.DS_Store

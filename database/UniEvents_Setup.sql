@@ -1,0 +1,73 @@
+/* =====================================================================
+   UniEvents - database setup (run once in SSMS)
+   - Creates the UniEventsDataB database and its 4 tables
+   - Matches the UniEventsAPI models exactly:
+       * Events.PosterPath exists (needed for poster uploads)
+       * Registrations.RegisteredAt / CheckInTime are datetimeoffset
+         (the C# model uses DateTimeOffset)
+   - Adds the 5 starting categories
+   ===================================================================== */
+
+IF DB_ID('UniEventsDataB') IS NULL
+    CREATE DATABASE UniEventsDataB;
+GO
+
+USE UniEventsDataB;
+GO
+
+CREATE TABLE dbo.Users (
+    Id            int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    FullName      nvarchar(100)  NOT NULL,
+    Email         nvarchar(150)  NOT NULL UNIQUE,
+    PasswordHash  nvarchar(500)  NOT NULL,
+    Role          nvarchar(20)   NOT NULL DEFAULT ('Student'),
+    IsActive      bit            NOT NULL DEFAULT (1),
+    CONSTRAINT CK_Users_Role CHECK (Role IN ('Student', 'Organizer', 'Admin'))
+);
+GO
+
+CREATE TABLE dbo.Categories (
+    Id    int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Name  nvarchar(50) NOT NULL UNIQUE
+);
+GO
+
+CREATE TABLE dbo.Events (
+    Id            int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Title         nvarchar(150)  NOT NULL,
+    Description   nvarchar(2000) NOT NULL,
+    EventDate     date           NOT NULL,
+    StartTime     time(7)        NOT NULL,
+    Venue         nvarchar(150)  NOT NULL,
+    Capacity      int            NOT NULL,
+    Status        nvarchar(20)   NOT NULL DEFAULT ('Pending'),
+    RejectReason  nvarchar(300)  NULL,
+    CategoryId    int            NOT NULL,
+    OrganizerId   int            NOT NULL,
+    PosterPath    nvarchar(300)  NULL,
+    CONSTRAINT FK_Events_Categories FOREIGN KEY (CategoryId)  REFERENCES dbo.Categories (Id),
+    CONSTRAINT FK_Events_Users      FOREIGN KEY (OrganizerId) REFERENCES dbo.Users (Id),
+    CONSTRAINT CK_Events_Capacity   CHECK (Capacity > 0),
+    CONSTRAINT CK_Events_Status     CHECK (Status IN ('Pending', 'Approved', 'Rejected', 'Cancelled'))
+);
+GO
+
+CREATE TABLE dbo.Registrations (
+    Id            int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    UserId        int             NOT NULL,
+    EventId       int             NOT NULL,
+    Status        nvarchar(20)    NOT NULL DEFAULT ('Registered'),
+    RegisteredAt  datetimeoffset  NOT NULL DEFAULT (SYSDATETIMEOFFSET()),
+    CheckInTime   datetimeoffset  NULL,
+    CONSTRAINT UQ_Reg_User_Event UNIQUE (UserId, EventId),
+    CONSTRAINT FK_Reg_Users  FOREIGN KEY (UserId)  REFERENCES dbo.Users (Id),
+    CONSTRAINT FK_Reg_Events FOREIGN KEY (EventId) REFERENCES dbo.Events (Id),
+    CONSTRAINT CK_Reg_Status CHECK (Status IN ('Registered', 'Cancelled'))
+);
+GO
+
+INSERT INTO dbo.Categories (Name)
+SELECT v.Name
+FROM (VALUES ('Academic'), ('Sports'), ('Spiritual'), ('Social'), ('Career')) AS v(Name)
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Categories c WHERE c.Name = v.Name);
+GO

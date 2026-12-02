@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="check.ps1" />
+    <File Path=".gitignore" />
+  </Folder>
+  <Folder Name="/backend/">
+    <Project Path="backend/UniEventsAPI/UniEventsAPI.csproj" />
+    <Project Path="backend/UniEventsAPI.Tests/UniEventsAPI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/database/">
+    <File Path="database/UniEvents_Setup.sql" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/README.md" />
+    <File Path="docs/ARCHITECTURE.md" />
+    <File Path="docs/API.md" />
+  </Folder>
+  <Folder Name="/docs/diagrams/">
+    <File Path="docs/diagrams/architecture.png" />
+    <File Path="docs/diagrams/use-case.png" />
+    <File Path="docs/diagrams/dfd-level0.png" />
+    <File Path="docs/diagrams/dfd-level1.png" />
+    <File Path="docs/diagrams/erd.png" />
+  </Folder>
+</Solution>

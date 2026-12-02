@@ -1,0 +1,16 @@
+// A3 - Data flow diagram, level 0 (context diagram)
+digraph DFD0 {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.6, ranksep=1.6, pad=0.3,
+         label="UniEvents - Context Diagram, DFD Level 0 (A3)", labelloc=t, fontsize=18];
+  node [fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#44546A"];
+  node [shape=box, style=filled, fillcolor="#E2EFDA", color="#548235", width=1.4, height=0.7];
+  student [label="Student"]; organizer [label="Organizer"]; admin [label="Admin"];
+  sys [label="0\nUniEvents\nSystem", shape=circle, fillcolor="#DDEBF7", color="#2F5597", width=1.8, fontsize=13];
+  student -> sys [label="registration details, sign-in,\njoin / leave requests"];
+  sys -> student [label="event list, my events,\nregistration status"];
+  organizer -> sys [label="event details, poster,\ncheck-ins"];
+  sys -> organizer [label="event status, reject reason,\nattendee list"];
+  admin -> sys [label="approve / reject decisions,\nuser & category changes"];
+  sys -> admin [label="pending events, users,\nreports"];
+}

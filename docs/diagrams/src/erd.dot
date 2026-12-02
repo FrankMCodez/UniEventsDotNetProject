@@ -1,0 +1,31 @@
+// A5 - Database tables (matches database/UniEvents_Setup.sql)
+digraph ERD {
+  graph [rankdir=LR, fontname="DejaVu Sans", pad=0.3, nodesep=0.6, ranksep=1.2,
+         label="UniEvents - Database Tables (A5)", labelloc=t, fontsize=18];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#44546A", arrowhead=crow, arrowtail=tee, dir=both];
+  Users [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2F5597"><font color="white"><b>Users</b></font></td></tr>
+    <tr><td align="left" port="id"><b>Id</b> (PK)</td></tr><tr><td align="left">FullName</td></tr>
+    <tr><td align="left">Email (unique)</td></tr><tr><td align="left">PasswordHash</td></tr>
+    <tr><td align="left">Role: Student / Organizer / Admin</td></tr><tr><td align="left">IsActive</td></tr></table>>];
+  Categories [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2F5597"><font color="white"><b>EventCategories</b></font></td></tr>
+    <tr><td align="left" port="id"><b>Id</b> (PK)</td></tr><tr><td align="left">Name</td></tr></table>>];
+  Events [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2F5597"><font color="white"><b>Events</b></font></td></tr>
+    <tr><td align="left" port="id"><b>Id</b> (PK)</td></tr><tr><td align="left">Title, Description</td></tr>
+    <tr><td align="left">EventDate, StartTime, Venue</td></tr><tr><td align="left">Capacity</td></tr>
+    <tr><td align="left">Status: Pending / Approved / Rejected / Cancelled</td></tr>
+    <tr><td align="left">RejectReason, PosterPath</td></tr>
+    <tr><td align="left" port="cat">CategoryId (FK)</td></tr><tr><td align="left" port="org">OrganizerId (FK)</td></tr></table>>];
+  Registrations [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2F5597"><font color="white"><b>Registrations</b></font></td></tr>
+    <tr><td align="left"><b>Id</b> (PK)</td></tr><tr><td align="left" port="user">UserId (FK)</td></tr>
+    <tr><td align="left" port="ev">EventId (FK)</td></tr><tr><td align="left">Status: Registered / Cancelled</td></tr>
+    <tr><td align="left">RegisteredAt, CheckInTime</td></tr></table>>];
+  Users:id -> Events:org [label="organizes"];
+  Categories:id -> Events:cat [label="groups"];
+  Events:id -> Registrations:ev [label="has"];
+  Users:id -> Registrations:user [label="joins"];
+}

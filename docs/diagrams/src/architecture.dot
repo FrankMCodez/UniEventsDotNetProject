@@ -1,0 +1,37 @@
+// A1 - UniEvents architecture (3 tiers: UI / API / Database)
+digraph Architecture {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=13, nodesep=0.35, ranksep=0.7, pad=0.3,
+         label="UniEvents - System Architecture (A1)", labelloc=t, fontsize=18];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#5B6B7F"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#44546A"];
+
+  subgraph cluster_users { label="Users"; style="rounded,dashed"; color="#999999";
+    student [label="Student", shape=oval, fillcolor="#E2EFDA"];
+    organizer [label="Organizer", shape=oval, fillcolor="#E2EFDA"];
+    admin [label="Admin", shape=oval, fillcolor="#E2EFDA"];
+  }
+
+  subgraph cluster_ui { label="Presentation tier  -  frontend/  (VS Code)"; labeljust=l; style="rounded,filled"; fillcolor="#DDEBF7"; color="#2F5597";
+    spa [label="React 19 single-page app\n(Vite 8)\n\nLogin / Register\nEvent feed - My events\nOrganizer events - Admin panel"];
+    svc [label="services/\napi.js - AuthService\nEventService - AdminService\n(fetch + JWT in header)"];
+    spa -> svc; {rank=same; spa; svc}
+  }
+
+  subgraph cluster_api { label="Application tier  -  backend/UniEventsAPI  (Visual Studio)"; labeljust=l; style="rounded,filled"; fillcolor="#FFF2CC"; color="#BF8F00";
+    mw  [label="Middleware pipeline\nHTTPS - ProblemDetails errors\nJWT authentication - Role authorization"];
+    ctl [label="Controllers (REST endpoints)\nAuth - Events - Categories - Admin"];
+    sv  [label="Services (business rules)\nAccountService - EventService\nRegistrationService - PosterStorage"];
+    ef  [label="Data access\nApiContext (EF Core)"];
+    mw -> ctl; ctl -> sv; ef -> sv [dir=back]; {rank=same; mw; ctl} {rank=same; ef; sv}
+  }
+
+  subgraph cluster_db { label="Data tier  -  database/  (SQL Server)"; labeljust=l; style="rounded,filled"; fillcolor="#FCE4D6"; color="#C55A11";
+    db [label="SQL Server  UniEventsDataB\n\nUsers - Events\nEventCategories - Registrations", shape=cylinder, fillcolor="#FFFFFF"];
+  }
+  files [label="Poster files\n(Uploads/posters)", shape=folder, fillcolor="#F2F2F2"];
+
+  student -> spa; organizer -> spa; admin -> spa;
+  svc -> mw [label="HTTPS  JSON  /api/*\nAuthorization: Bearer <JWT>", penwidth=1.6];
+  ef -> db [label="SQL (EF Core)", penwidth=1.6];
+  sv -> files [label="save / read images"];
+}
