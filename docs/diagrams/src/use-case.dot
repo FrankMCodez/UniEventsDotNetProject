@@ -1,0 +1,28 @@
+// A2 - UniEvents use case diagram (actors from the roles in the API)
+digraph UseCases {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.18, ranksep=1.1, pad=0.3,
+         label="UniEvents - Use Case Diagram (A2)", labelloc=t, fontsize=18];
+  node [fontname="DejaVu Sans", fontsize=10.5];
+  edge [arrowhead=none, color="#44546A"];
+
+  node [shape=none, image="actor.png", labelloc=b, height=1.15, width=0.95, imagescale=true, fixedsize=true, fontsize=12];
+  guest [label="Visitor"]; student [label="Student"]; organizer [label="Organizer"]; admin [label="Admin"];
+
+  node [shape=ellipse, image="", style=filled, fillcolor="#DDEBF7", color="#2F5597", fixedsize=false, height=0.4, width=2.3, labelloc=c, fontsize=10.5];
+  subgraph cluster_sys { label="UniEvents system"; style="rounded"; color="#2F5597"; fontsize=13;
+    uc1 [label="Register account"]; uc2 [label="Sign in"]; uc3 [label="Browse approved events"];
+    uc4 [label="View event details"]; uc5 [label="Join event"]; uc6 [label="Leave event"];
+    uc7 [label="View my events"];
+    uc8 [label="Create event", fillcolor="#E2EFDA", color="#548235"]; uc9 [label="Edit event", fillcolor="#E2EFDA", color="#548235"];
+    uc10 [label="Cancel event", fillcolor="#E2EFDA", color="#548235"]; uc11 [label="Upload poster", fillcolor="#E2EFDA", color="#548235"];
+    uc12 [label="View attendees", fillcolor="#E2EFDA", color="#548235"]; uc13 [label="Check in attendee", fillcolor="#E2EFDA", color="#548235"];
+    uc14 [label="Approve / reject event", fillcolor="#FCE4D6", color="#C55A11"]; uc15 [label="Manage users & roles", fillcolor="#FCE4D6", color="#C55A11"];
+    uc16 [label="Manage categories", fillcolor="#FCE4D6", color="#C55A11"]; uc17 [label="View reports", fillcolor="#FCE4D6", color="#C55A11"];
+  }
+  guest -> {uc1 uc3 uc4};
+  student -> {uc2 uc3 uc5 uc6 uc7};
+  organizer -> {uc2 uc8 uc9 uc10 uc11 uc12 uc13};
+  admin -> {uc2 uc14 uc15 uc16 uc17};
+  uc5 -> uc2 [style=dashed, arrowhead=vee, label="«include»", fontsize=8, constraint=false];
+  uc13 -> uc12 [style=dashed, arrowhead=vee, label="«extend»", fontsize=8, constraint=false];
+}

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { getSession, clearSession } from "./services/api";
+import SiteHeader from "./components/SiteHeader";
+import HomePage from "./components/home/HomePage";
 import Login from "./components/Login";
 import EventFeed from "./components/EventFeed";
 import MyEvents from "./components/MyEvents";
@@ -7,7 +9,7 @@ import OrganizerEvents from "./components/OrganizerEvents";
 import EventForm from "./components/EventForm";
 import AdminPanel from "./components/AdminPanel";
 
-// Menu per role: [page key, label]
+// Extra menu items per role (Home is always first). [page key, label]
 const MENU = {
   Student: [["events", "Events"], ["my", "My Events"]],
   Organizer: [["events", "Browse Events"], ["organized", "My Events"], ["create", "Create Event"]],
@@ -16,79 +18,74 @@ const MENU = {
 
 export default function App() {
   const [session, setSession] = useState(getSession());
-  const [page, setPage] = useState(null);
+  const [view, setView] = useState("home"); // the home page always opens first
   const [flash, setFlash] = useState(null);
-  const [expired, setExpired] = useState(false);
+  const [loginNotice, setLoginNotice] = useState(null);
 
   useEffect(() => {
     const handler = () => {
       setSession(null);
-      setExpired(true);
+      setLoginNotice({ type: "error", text: "Your session ended. Please sign in again." });
+      setView("login");
     };
     window.addEventListener("session-expired", handler);
     return () => window.removeEventListener("session-expired", handler);
   }, []);
 
+  function navigate(key) {
+    setFlash(null);
+    setView(key);
+    window.scrollTo(0, 0);
+  }
+
+  function openSignIn(text) {
+    setLoginNotice(typeof text === "string" ? { type: "ok", text } : null);
+    navigate("login");
+  }
+
   function handleLogin(newSession) {
     setSession(newSession);
-    setPage(null);
-    setExpired(false);
+    setLoginNotice(null);
+    navigate("home");
   }
 
   function logout() {
     clearSession();
     setSession(null);
-    setPage(null);
+    navigate("home");
   }
 
-  if (!session) {
-    const notice = expired ? { type: "error", text: "Your session ended. Please sign in again." } : null;
-    return (
-      <div className="app">
-        <h1 className="brand">UniEvents</h1>
-        <Login onLogin={handleLogin} notice={notice} />
-      </div>
-    );
-  }
-
-  const user = session.user;
-  const menu = MENU[user.role] ?? MENU.Student;
-  const current = page ?? menu[0][0];
+  const user = session?.user ?? null;
+  const items = [["home", "Home"], ...(user ? MENU[user.role] ?? MENU.Student : [])];
+  // Signed-out visitors can only see Home and Sign in.
+  const current = !user && view !== "login" ? "home" : view;
 
   return (
-    <div className="app">
-      <header>
-        <h1 className="brand">UniEvents</h1>
-        <div>
-          <span className="muted">
-            {user.fullName} ({user.role})
-          </span>{" "}
-          <button className="secondary" onClick={logout}>
-            Logout
-          </button>
+    <>
+      <SiteHeader user={user} items={items} current={current} onNavigate={navigate}
+        onSignIn={() => openSignIn()} onLogout={logout} />
+
+      {current === "home" ? (
+        <HomePage key={user?.id ?? "guest"} user={user} onSignIn={openSignIn} onOpenMyEvents={() => navigate("my")} />
+      ) : (
+        <div className="app">
+          <main>
+            {current === "login" && <Login key={loginNotice?.text ?? "login"} onLogin={handleLogin} notice={loginNotice} />}
+            {current === "events" && <EventFeed role={user.role} />}
+            {current === "my" && <MyEvents />}
+            {current === "organized" && <OrganizerEvents key={flash} initialMessage={flash} />}
+            {current === "create" && (
+              <EventForm
+                onDone={(text) => {
+                  setFlash(text);
+                  setView("organized");
+                }}
+              />
+            )}
+            {current === "admin" && <AdminPanel />}
+          </main>
         </div>
-      </header>
-      <nav className="tabs">
-        {menu.map(([key, label]) => (
-          <button key={key} className={current === key ? "active" : ""} onClick={() => { setFlash(null); setPage(key); }}>
-            {label}
-          </button>
-        ))}
-      </nav>
-      <main>
-        {current === "events" && <EventFeed role={user.role} />}
-        {current === "my" && <MyEvents />}
-        {current === "organized" && <OrganizerEvents key={flash} initialMessage={flash} />}
-        {current === "create" && (
-          <EventForm
-            onDone={(text) => {
-              setFlash(text);
-              setPage("organized");
-            }}
-          />
-        )}
-        {current === "admin" && <AdminPanel />}
-      </main>
-    </div>
+      )}
+    </>
   );
 }

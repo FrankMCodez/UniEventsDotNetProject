@@ -16,4 +16,9 @@ export default defineConfig({
       "/posters": { target: API_TARGET, secure: false, changeOrigin: true },
     },
   },
+  // Front-end tests (npm test) run in a simulated browser.
+  test: {
+    environment: "jsdom",
+    setupFiles: "./src/setupTests.js",
+  },
 });
