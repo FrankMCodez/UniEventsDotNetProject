@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getEvents, getCategories, joinEvent } from "../services/EventService";
 import EventCard from "./EventCard";
 import Notice from "./Notice";
+import ActionButton from "./ui/ActionButton";
 
 // Approved upcoming events with search and filters. Students also get a Join button.
 export default function EventFeed({ role }) {
@@ -73,9 +74,13 @@ export default function EventFeed({ role }) {
         {events.map((ev) => (
           <EventCard key={ev.id} event={ev}>
             {role === "Student" && (
-              <button onClick={() => handleJoin(ev.id)} disabled={ev.seatsRemaining <= 0}>
+              <ActionButton
+                onClick={() => handleJoin(ev.id)}
+                disabled={ev.seatsRemaining <= 0}
+                workingLabel="Joining..."
+              >
                 {ev.seatsRemaining <= 0 ? "Full" : "Join"}
-              </button>
+              </ActionButton>
             )}
           </EventCard>
         ))}

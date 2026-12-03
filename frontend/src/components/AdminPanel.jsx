@@ -13,6 +13,8 @@ import {
 import { getCategories } from "../services/EventService";
 import EventCard from "./EventCard";
 import Notice from "./Notice";
+import StatusBadge from "./ui/StatusBadge";
+import ActionButton from "./ui/ActionButton";
 
 function PendingEvents() {
   const [items, setItems] = useState([]);
@@ -42,7 +44,7 @@ function PendingEvents() {
 
   function handleReject(id) {
     const reason = window.prompt("Reason for rejecting this event:");
-    if (reason && reason.trim()) handle(() => rejectEvent(id, reason), "Event rejected.");
+    if (reason && reason.trim()) return handle(() => rejectEvent(id, reason), "Event rejected.");
   }
 
   return (
@@ -52,10 +54,15 @@ function PendingEvents() {
       <div className="grid">
         {items.map(({ event }) => (
           <EventCard key={event.id} event={event}>
-            <button onClick={() => handle(() => approveEvent(event.id), "Event approved.")}>Approve</button>
-            <button className="danger" onClick={() => handleReject(event.id)}>
+            <ActionButton
+              onClick={() => handle(() => approveEvent(event.id), "Event approved.")}
+              workingLabel="Approving..."
+            >
+              Approve
+            </ActionButton>
+            <ActionButton variant="danger" onClick={() => handleReject(event.id)} workingLabel="Rejecting...">
               Reject
-            </button>
+            </ActionButton>
           </EventCard>
         ))}
       </div>
@@ -91,7 +98,9 @@ function UserRow({ user, onSaved, onError }) {
         <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
       </td>
       <td>
-        <button onClick={save}>Save</button>
+        <ActionButton onClick={save} workingLabel="Saving...">
+          Save
+        </ActionButton>
       </td>
     </tr>
   );
@@ -198,9 +207,13 @@ function Categories() {
                 <button className="secondary" onClick={() => handleRename(c)}>
                   Rename
                 </button>
-                <button className="danger" onClick={() => run(() => deleteCategory(c.id), "Category deleted.")}>
+                <ActionButton
+                  variant="danger"
+                  onClick={() => run(() => deleteCategory(c.id), "Category deleted.")}
+                  workingLabel="Deleting..."
+                >
                   Delete
-                </button>
+                </ActionButton>
               </td>
             </tr>
           ))}
@@ -241,7 +254,7 @@ function Report() {
           {report.events.map((e) => (
             <tr key={e.eventId}>
               <td>{e.title}</td>
-              <td>{e.status}</td>
+              <td><StatusBadge status={e.status} /></td>
               <td>{e.registrations}</td>
               <td>{e.attended}</td>
               <td>{e.attendanceRatePercent}%</td>

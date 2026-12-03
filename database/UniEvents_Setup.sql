@@ -33,22 +33,24 @@ CREATE TABLE dbo.Categories (
 GO
 
 CREATE TABLE dbo.Events (
-    Id            int IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    Title         nvarchar(150)  NOT NULL,
-    Description   nvarchar(2000) NOT NULL,
-    EventDate     date           NOT NULL,
-    StartTime     time(7)        NOT NULL,
-    Venue         nvarchar(150)  NOT NULL,
-    Capacity      int            NOT NULL,
-    Status        nvarchar(20)   NOT NULL DEFAULT ('Pending'),
-    RejectReason  nvarchar(300)  NULL,
-    CategoryId    int            NOT NULL,
-    OrganizerId   int            NOT NULL,
-    PosterPath    nvarchar(300)  NULL,
-    CONSTRAINT FK_Events_Categories FOREIGN KEY (CategoryId)  REFERENCES dbo.Categories (Id),
-    CONSTRAINT FK_Events_Users      FOREIGN KEY (OrganizerId) REFERENCES dbo.Users (Id),
-    CONSTRAINT CK_Events_Capacity   CHECK (Capacity > 0),
-    CONSTRAINT CK_Events_Status     CHECK (Status IN ('Pending', 'Approved', 'Rejected', 'Cancelled'))
+    Id               int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Title            nvarchar(150)  NOT NULL,
+    Description      nvarchar(2000) NOT NULL,
+    EventDate        date           NOT NULL,
+    StartTime        time(7)        NOT NULL,
+    Venue            nvarchar(150)  NOT NULL,
+    Capacity         int            NOT NULL,
+    Status           nvarchar(20)   NOT NULL DEFAULT ('Pending'),
+    RegistrationMode nvarchar(20)   NOT NULL CONSTRAINT DF_Events_RegistrationMode DEFAULT ('Open'),
+    RejectReason     nvarchar(300)  NULL,
+    CategoryId       int            NOT NULL,
+    OrganizerId      int            NOT NULL,
+    PosterPath       nvarchar(300)  NULL,
+    CONSTRAINT FK_Events_Categories       FOREIGN KEY (CategoryId)  REFERENCES dbo.Categories (Id),
+    CONSTRAINT FK_Events_Users            FOREIGN KEY (OrganizerId) REFERENCES dbo.Users (Id),
+    CONSTRAINT CK_Events_Capacity         CHECK (Capacity > 0),
+    CONSTRAINT CK_Events_Status           CHECK (Status IN ('Pending', 'Approved', 'Rejected', 'Cancelled')),
+    CONSTRAINT CK_Events_RegistrationMode CHECK (RegistrationMode IN ('Open', 'Approval'))
 );
 GO
 
@@ -56,13 +58,13 @@ CREATE TABLE dbo.Registrations (
     Id            int IDENTITY(1,1) NOT NULL PRIMARY KEY,
     UserId        int             NOT NULL,
     EventId       int             NOT NULL,
-    Status        nvarchar(20)    NOT NULL DEFAULT ('Registered'),
+    Status        nvarchar(20)    NOT NULL CONSTRAINT DF_Reg_Status DEFAULT ('Confirmed'),
     RegisteredAt  datetimeoffset  NOT NULL DEFAULT (SYSDATETIMEOFFSET()),
     CheckInTime   datetimeoffset  NULL,
     CONSTRAINT UQ_Reg_User_Event UNIQUE (UserId, EventId),
     CONSTRAINT FK_Reg_Users  FOREIGN KEY (UserId)  REFERENCES dbo.Users (Id),
     CONSTRAINT FK_Reg_Events FOREIGN KEY (EventId) REFERENCES dbo.Events (Id),
-    CONSTRAINT CK_Reg_Status CHECK (Status IN ('Registered', 'Cancelled'))
+    CONSTRAINT CK_Reg_Status CHECK (Status IN ('Confirmed', 'Pending', 'Waitlisted', 'Rejected', 'Cancelled'))
 );
 GO
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getMyEvents, leaveEvent } from "../services/EventService";
 import EventCard from "./EventCard";
 import Notice from "./Notice";
+import ActionButton from "./ui/ActionButton";
 
 // Student: events I joined
 export default function MyEvents() {
@@ -38,9 +39,9 @@ export default function MyEvents() {
       <div className="grid">
         {events.map((ev) => (
           <EventCard key={ev.id} event={ev}>
-            <button className="danger" onClick={() => handleLeave(ev.id)}>
+            <ActionButton variant="danger" onClick={() => handleLeave(ev.id)} workingLabel="Leaving...">
               Leave
-            </button>
+            </ActionButton>
           </EventCard>
         ))}
       </div>

@@ -3,6 +3,7 @@ import { getOrganizedEvents, cancelEvent, getAttendees, checkIn } from "../servi
 import EventCard from "./EventCard";
 import EventForm from "./EventForm";
 import Notice from "./Notice";
+import ActionButton from "./ui/ActionButton";
 
 // Attendee list and check-in for one event
 function Attendees({ eventId }) {
@@ -54,7 +55,9 @@ function Attendees({ eventId }) {
                     {a.checkInTime ? (
                       "Present " + new Date(a.checkInTime).toLocaleTimeString()
                     ) : (
-                      <button onClick={() => handleCheckIn(a.userId)}>Check in</button>
+                      <ActionButton onClick={() => handleCheckIn(a.userId)} workingLabel="Checking in...">
+                        Check in
+                      </ActionButton>
                     )}
                   </td>
                 </tr>
@@ -133,9 +136,14 @@ export default function OrganizerEvents({ initialMessage }) {
             <button className="secondary" onClick={() => setOpenId(openId === event.id ? null : event.id)}>
               {openId === event.id ? "Hide attendees" : "Attendees"}
             </button>
-            <button className="danger" onClick={() => handleCancel(event.id)} disabled={event.status === "Cancelled"}>
+            <ActionButton
+              variant="danger"
+              onClick={() => handleCancel(event.id)}
+              disabled={event.status === "Cancelled"}
+              workingLabel="Cancelling..."
+            >
               Cancel
-            </button>
+            </ActionButton>
           </EventCard>
         ))}
       </div>

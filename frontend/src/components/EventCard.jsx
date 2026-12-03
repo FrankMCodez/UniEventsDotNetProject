@@ -1,4 +1,5 @@
 import { API_URL } from "../services/api";
+import StatusBadge from "./ui/StatusBadge";
 
 // Shows one event. "extra" is optional content under the details, "children" are the buttons.
 export default function EventCard({ event, extra, children }) {
@@ -11,7 +12,7 @@ export default function EventCard({ event, extra, children }) {
       )}
       <div className="card-body">
         <h3>{event.title}</h3>
-        <span className={`badge ${event.status.toLowerCase()}`}>{event.status}</span>
+        <StatusBadge status={event.status} />
         <p className="muted">
           {event.category} · by {event.organizer}
         </p>

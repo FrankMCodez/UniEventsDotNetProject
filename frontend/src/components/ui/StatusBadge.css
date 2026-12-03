@@ -1,0 +1,110 @@
+/* Shared status badge tokens for light mode (default) and dark mode (.home / [data-theme="dark"] / .dark) */
+.status-badge {
+  --sb-approved-bg: #d1fadf;
+  --sb-approved-fg: #05603a;
+  --sb-approved-border: #84e1a7;
+
+  --sb-pending-bg: #fef0c7;
+  --sb-pending-fg: #93370d;
+  --sb-pending-border: #f7c96e;
+
+  --sb-waitlisted-bg: #dbeafe;
+  --sb-waitlisted-fg: #1e40af;
+  --sb-waitlisted-border: #93c5fd;
+
+  --sb-rejected-bg: #fee4e2;
+  --sb-rejected-fg: #b42318;
+  --sb-rejected-border: #f5a9a3;
+
+  --sb-cancelled-bg: #eef2f6;
+  --sb-cancelled-fg: #344054;
+  --sb-cancelled-border: #cbd5e1;
+
+  --sb-unknown-bg: #e6ebf5;
+  --sb-unknown-fg: #1d2433;
+  --sb-unknown-border: #c5d0e6;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--sb-unknown-border);
+  background: var(--sb-unknown-bg);
+  color: var(--sb-unknown-fg);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.home .status-badge,
+[data-theme="dark"] .status-badge,
+.dark .status-badge {
+  --sb-approved-bg: #0d3b2a;
+  --sb-approved-fg: #a7f3d0;
+  --sb-approved-border: #1e6b4f;
+
+  --sb-pending-bg: #3b2506;
+  --sb-pending-fg: #fde68a;
+  --sb-pending-border: #784b0d;
+
+  --sb-waitlisted-bg: #172554;
+  --sb-waitlisted-fg: #bfdbfe;
+  --sb-waitlisted-border: #2b4594;
+
+  --sb-rejected-bg: #450a0a;
+  --sb-rejected-fg: #fecaca;
+  --sb-rejected-border: #8a1f1f;
+
+  --sb-cancelled-bg: #1e293b;
+  --sb-cancelled-fg: #e2e8f0;
+  --sb-cancelled-border: #475569;
+
+  --sb-unknown-bg: #1e293b;
+  --sb-unknown-fg: #e8ecf8;
+  --sb-unknown-border: #3b4f8f;
+}
+
+.status-badge__icon {
+  flex: none;
+  display: block;
+}
+
+.status-badge--approved,
+.status-badge--confirmed {
+  background: var(--sb-approved-bg);
+  color: var(--sb-approved-fg);
+  border-color: var(--sb-approved-border);
+}
+
+.status-badge--pending {
+  background: var(--sb-pending-bg);
+  color: var(--sb-pending-fg);
+  border-color: var(--sb-pending-border);
+}
+
+.status-badge--waitlisted {
+  background: var(--sb-waitlisted-bg);
+  color: var(--sb-waitlisted-fg);
+  border-color: var(--sb-waitlisted-border);
+}
+
+.status-badge--rejected {
+  background: var(--sb-rejected-bg);
+  color: var(--sb-rejected-fg);
+  border-color: var(--sb-rejected-border);
+}
+
+.status-badge--cancelled {
+  background: var(--sb-cancelled-bg);
+  color: var(--sb-cancelled-fg);
+  border-color: var(--sb-cancelled-border);
+}
+
+.status-badge--unknown {
+  background: var(--sb-unknown-bg);
+  color: var(--sb-unknown-fg);
+  border-color: var(--sb-unknown-border);
+}
