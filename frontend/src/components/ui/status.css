@@ -1,0 +1,207 @@
+/* C3/C4 - Shared status colours and action button styles.
+   Uses Frank's theme CSS variables when present, with high-contrast light and dark fallbacks. */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+  border: 1px solid transparent;
+}
+
+.status-badge__icon,
+.status-dot {
+  flex: none;
+  display: block;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-badge.tone-ok {
+  background: var(--ok-bg, #d1fadf);
+  color: var(--ok-fg, #05603a);
+  border-color: var(--ok-border, #84e1a7);
+}
+
+.status-badge.tone-warn {
+  background: var(--warn-bg, #fef0c7);
+  color: var(--warn-fg, #93370d);
+  border-color: var(--warn-border, #f7c96e);
+}
+
+.status-badge.tone-info {
+  background: var(--info-bg, #dbe8ff);
+  color: var(--info-fg, #1d4ed8);
+  border-color: var(--info-border, #93c5fd);
+}
+
+.status-badge.tone-danger {
+  background: var(--danger-bg, #fee4e2);
+  color: var(--danger-fg, #b42318);
+  border-color: var(--danger-border, #f5a9a3);
+}
+
+.status-badge.tone-neutral {
+  background: var(--neutral-bg, #eceff4);
+  color: var(--neutral-fg, #344054);
+  border-color: var(--neutral-border, #cbd5e1);
+}
+
+.home .status-badge.tone-ok,
+[data-theme="dark"] .status-badge.tone-ok,
+.dark .status-badge.tone-ok {
+  background: var(--ok-bg, #0d3b2a);
+  color: var(--ok-fg, #a7f3d0);
+  border-color: var(--ok-border, #1e6b4f);
+}
+
+.home .status-badge.tone-warn,
+[data-theme="dark"] .status-badge.tone-warn,
+.dark .status-badge.tone-warn {
+  background: var(--warn-bg, #3b2506);
+  color: var(--warn-fg, #fde68a);
+  border-color: var(--warn-border, #784b0d);
+}
+
+.home .status-badge.tone-info,
+[data-theme="dark"] .status-badge.tone-info,
+.dark .status-badge.tone-info {
+  background: var(--info-bg, #172554);
+  color: var(--info-fg, #bfdbfe);
+  border-color: var(--info-border, #2b4594);
+}
+
+.home .status-badge.tone-danger,
+[data-theme="dark"] .status-badge.tone-danger,
+.dark .status-badge.tone-danger {
+  background: var(--danger-bg, #450a0a);
+  color: var(--danger-fg, #fecaca);
+  border-color: var(--danger-border, #8a1f1f);
+}
+
+.home .status-badge.tone-neutral,
+[data-theme="dark"] .status-badge.tone-neutral,
+.dark .status-badge.tone-neutral {
+  background: var(--neutral-bg, #1e293b);
+  color: var(--neutral-fg, #e2e8f0);
+  border-color: var(--neutral-border, #475569);
+}
+
+.status-legend {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #d9dfec);
+  border-radius: 10px;
+}
+
+.status-legend > div {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-legend dt {
+  margin: 0;
+}
+
+.status-legend dd {
+  margin: 0;
+  color: var(--text-muted, #5b6475);
+}
+
+.home .status-legend,
+[data-theme="dark"] .status-legend,
+.dark .status-legend {
+  background: var(--surface, #111d45);
+  border-color: var(--border, rgba(255, 255, 255, 0.12));
+}
+
+.home .status-legend dd,
+[data-theme="dark"] .status-legend dd,
+.dark .status-legend dd {
+  color: var(--text-muted, #9aa6c7);
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.action-primary {
+  background: var(--primary, #2e5597);
+  color: var(--primary-contrast, #fff);
+}
+
+.action-secondary {
+  background: var(--surface-2, #e6ebf5);
+  color: var(--text, #1f3864);
+  border: 1px solid var(--border, #d9dfec);
+}
+
+.action-danger {
+  background: var(--danger-fg, #b42318);
+  color: #fff;
+}
+
+.action-link {
+  background: none;
+  color: var(--primary, #2e5597);
+  padding: 0;
+  text-decoration: underline;
+}
+
+.action-button:focus-visible {
+  outline: 2px solid var(--focus, #2e5597);
+  outline-offset: 2px;
+}
+
+.action-btn__spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  animation: action-btn-spin 0.7s linear infinite;
+}
+
+@keyframes action-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-btn__spinner {
+    animation: none;
+  }
+}

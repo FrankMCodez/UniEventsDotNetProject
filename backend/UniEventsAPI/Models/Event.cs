@@ -1,4 +1,4 @@
-﻿namespace UniEventsAPI.Models;
+namespace UniEventsAPI.Models;
 
 public class Event
 {
@@ -9,6 +9,7 @@ public class Event
     public TimeOnly StartTime { get; set; }
     public string Venue { get; set; } = "";
     public int Capacity { get; set; }
+    public string RegistrationMode { get; set; } = RegistrationModes.Open; // Open or Approval (C1)
     public string Status { get; set; } = "Pending";
     public string? RejectReason { get; set; }
     public string? PosterPath { get; set; }

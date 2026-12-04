@@ -33,8 +33,8 @@ export default function EventFeed({ role }) {
 
   async function handleJoin(id) {
     try {
-      await joinEvent(id);
-      setMessage({ type: "ok", text: "You joined the event. It is now in My Events." });
+      const result = await joinEvent(id);
+      setMessage({ type: "ok", text: result?.message ?? "You joined the event. It is now in My Events." });
       loadEvents(filters);
     } catch (err) {
       setMessage({ type: "error", text: err.message });

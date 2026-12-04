@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import { getCategories, createEvent, updateEvent, uploadPoster } from "../services/EventService";
 import Notice from "./Notice";
 
+const VALID_REGISTRATION_MODES = ["Open", "Approval"];
+
+function initialRegistrationMode(event) {
+  return VALID_REGISTRATION_MODES.includes(event?.registrationMode)
+    ? event.registrationMode
+    : "Open";
+}
+
 // Create a new event, or edit one when the "event" prop is given.
 export default function EventForm({ event, onDone }) {
   const editing = Boolean(event);
@@ -16,6 +24,7 @@ export default function EventForm({ event, onDone }) {
     venue: event?.venue ?? "",
     capacity: event?.capacity ?? "",
     categoryId: event?.categoryId ?? "",
+    registrationMode: initialRegistrationMode(event),
   });
 
   useEffect(() => {
@@ -37,6 +46,7 @@ export default function EventForm({ event, onDone }) {
       venue: form.venue,
       capacity: Number(form.capacity),
       categoryId: Number(form.categoryId),
+      registrationMode: form.registrationMode,
     };
     try {
       let id = event?.id;
@@ -85,6 +95,25 @@ export default function EventForm({ event, onDone }) {
               </option>
             ))}
           </select>
+        </div>
+        <div>
+          <label htmlFor="event-registration-mode">Registration mode</label>
+          <select
+            id="event-registration-mode"
+            value={form.registrationMode}
+            onChange={change("registrationMode")}
+            aria-describedby="registration-mode-help"
+          >
+            <option value="Open">
+              Open — students can join immediately while seats are available
+            </option>
+            <option value="Approval">
+              Approval — students must request to join, and the organizer must approve their requests
+            </option>
+          </select>
+          <small id="registration-mode-help" className="muted">
+            Choose Open for instant registration, or Approval to review and approve student requests.
+          </small>
         </div>
         <label className="muted">
           Poster (optional, JPG, PNG or WebP, max 2 MB)

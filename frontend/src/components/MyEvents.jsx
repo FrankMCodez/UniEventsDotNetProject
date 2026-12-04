@@ -3,6 +3,7 @@ import { getMyEvents, leaveEvent } from "../services/EventService";
 import EventCard from "./EventCard";
 import Notice from "./Notice";
 import ActionButton from "./ui/ActionButton";
+import StatusLegend from "./ui/StatusLegend";
 
 // Student: events I joined
 export default function MyEvents() {
@@ -34,6 +35,7 @@ export default function MyEvents() {
   return (
     <div>
       <h2>My Events</h2>
+      <StatusLegend />
       <Notice message={message} />
       {events.length === 0 && <p className="muted">You have not joined any event yet.</p>}
       <div className="grid">

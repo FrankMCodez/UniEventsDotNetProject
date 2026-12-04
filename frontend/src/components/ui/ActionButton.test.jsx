@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import ActionButton from "./ActionButton";
+import ActionButton, { ACTIONS, nextStudentAction } from "./ActionButton";
 
-describe("ActionButton", () => {
+describe("ActionButton (Mihigo - C4 one button per action)", () => {
   it("renders normal label with type='button' by default", () => {
     render(<ActionButton onClick={() => {}}>Join</ActionButton>);
     const button = screen.getByRole("button", { name: "Join" });
@@ -18,11 +18,38 @@ describe("ActionButton", () => {
         Save
       </ActionButton>
     );
-    expect(screen.getByRole("button", { name: "Save" })).toHaveClass("action-btn", "secondary");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(
+      "action-button",
+      "action-secondary",
+      "action-btn",
+      "secondary"
+    );
     expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("type", "submit");
 
     rerender(<ActionButton variant="danger">Leave</ActionButton>);
-    expect(screen.getByRole("button", { name: "Leave" })).toHaveClass("action-btn", "danger");
+    expect(screen.getByRole("button", { name: "Leave" })).toHaveClass(
+      "action-button",
+      "action-danger",
+      "action-btn",
+      "danger"
+    );
+  });
+
+  it("renders predefined action labels and ignores a second click while working", async () => {
+    let finish;
+    const onClick = vi.fn(() => new Promise((resolve) => (finish = resolve)));
+    render(<ActionButton action="join" onClick={onClick} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Join" }));
+    const busy = await screen.findByRole("button", { name: "Joining…" });
+    expect(busy).toBeDisabled();
+    expect(busy).toHaveAttribute("aria-busy", "true");
+
+    fireEvent.click(busy);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    finish();
+    expect(await screen.findByRole("button", { name: "Join" })).toBeEnabled();
   });
 
   it("disables itself, sets aria-busy='true', shows workingLabel while running, and restores after success", async () => {
@@ -55,32 +82,6 @@ describe("ActionButton", () => {
       expect(button).toHaveAttribute("aria-busy", "false");
       expect(button).toHaveTextContent("Join");
     });
-  });
-
-  it("prevents repeated clicks while the async action is still running", async () => {
-    let resolveAction;
-    const action = vi.fn(
-      () =>
-        new Promise((resolve) => {
-          resolveAction = resolve;
-        })
-    );
-
-    render(
-      <ActionButton onClick={action} workingLabel="Approving...">
-        Approve
-      </ActionButton>
-    );
-
-    const button = screen.getByRole("button", { name: "Approve" });
-    fireEvent.click(button);
-    fireEvent.click(button);
-    fireEvent.click(button);
-
-    expect(action).toHaveBeenCalledTimes(1);
-
-    resolveAction();
-    await waitFor(() => expect(button).not.toBeDisabled());
   });
 
   it("restores normal state after an error and notifies onError if provided", async () => {
@@ -126,6 +127,37 @@ describe("ActionButton", () => {
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-busy", "true");
     expect(button).toHaveTextContent("Loading...");
+  });
+
+  it("returns null for an unknown predefined action key and exports all 11 ACTIONS", () => {
+    const { container } = render(<ActionButton action="unknown-action" />);
+    expect(container).toBeEmptyDOMElement();
+    expect(Object.keys(ACTIONS)).toEqual([
+      "join",
+      "join-waitlist",
+      "request",
+      "leave",
+      "cancel-request",
+      "leave-waitlist",
+      "check-in",
+      "approve",
+      "reject",
+      "edit",
+      "cancel-event",
+    ]);
+  });
+
+  it("picks exactly one action for each student situation in nextStudentAction()", () => {
+    expect(nextStudentAction({ status: null })).toBe("join");
+    expect(nextStudentAction({ status: null, registrationMode: "Approval" })).toBe("request");
+    expect(nextStudentAction({ status: null, seatsRemaining: 0 })).toBe("join-waitlist");
+    expect(nextStudentAction({ status: null, registrationMode: "Approval", seatsRemaining: 0 })).toBe("join-waitlist");
+    expect(nextStudentAction({ status: "Confirmed" })).toBe("leave");
+    expect(nextStudentAction({ status: "Pending" })).toBe("cancel-request");
+    expect(nextStudentAction({ status: "Waitlisted" })).toBe("leave-waitlist");
+    expect(nextStudentAction({ status: "Cancelled" })).toBe("join");
+    expect(nextStudentAction({ status: "Rejected" })).toBeNull();
+    expect(nextStudentAction({ status: "Confirmed", checkedIn: true })).toBeNull();
   });
 
   it("forwards accessible attributes such as aria-label", () => {

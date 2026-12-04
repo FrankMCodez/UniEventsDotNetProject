@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UniEventsAPI.Models;
@@ -40,12 +40,13 @@ public class EventsController : ControllerBase
         return Ok(await _registrations.GetMyEvents(UserId, ct));
     }
 
+    // Returns { status, message }: Confirmed, Pending (Approval events) or Waitlisted (event full).
     [Authorize(Roles = "Student")]
     [HttpPost("{id:int}/join")]
-    public async Task<IActionResult> Join(int id, CancellationToken ct)
+    public async Task<ActionResult<JoinResult>> Join(int id, CancellationToken ct)
     {
-        await _registrations.Join(id, UserId, ct);
-        return NoContent();
+        string status = await _registrations.Join(id, UserId, ct);
+        return Ok(new JoinResult(status, RegistrationRules.JoinMessage(status)));
     }
 
     [Authorize(Roles = "Student")]

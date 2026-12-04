@@ -12,7 +12,7 @@ export default function EventCard({ event, extra, children }) {
       )}
       <div className="card-body">
         <h3>{event.title}</h3>
-        <StatusBadge status={event.status} />
+        <StatusBadge status={event.status} kind="event" />
         <p className="muted">
           {event.category} · by {event.organizer}
         </p>

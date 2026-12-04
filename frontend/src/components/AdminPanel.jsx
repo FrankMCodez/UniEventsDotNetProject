@@ -254,7 +254,7 @@ function Report() {
           {report.events.map((e) => (
             <tr key={e.eventId}>
               <td>{e.title}</td>
-              <td><StatusBadge status={e.status} /></td>
+              <td><StatusBadge status={e.status} kind="event" /></td>
               <td>{e.registrations}</td>
               <td>{e.attended}</td>
               <td>{e.attendanceRatePercent}%</td>

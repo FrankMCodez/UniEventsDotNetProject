@@ -1,12 +1,14 @@
-import "./StatusBadge.css";
+import { describeStatus } from "./statuses";
+import "./status.css";
 
-const STATUS_CONFIG = {
-  approved: { label: "Approved", modifier: "approved", icon: "check" },
-  confirmed: { label: "Confirmed", modifier: "confirmed", icon: "check" },
-  pending: { label: "Pending", modifier: "pending", icon: "clock" },
-  waitlisted: { label: "Waitlisted", modifier: "waitlisted", icon: "waitlist" },
-  rejected: { label: "Rejected", modifier: "rejected", icon: "x" },
-  cancelled: { label: "Cancelled", modifier: "cancelled", icon: "ban" },
+const ICONS = {
+  Approved: "check",
+  Confirmed: "check",
+  Attended: "check",
+  Pending: "clock",
+  Waitlisted: "waitlist",
+  Rejected: "x",
+  Cancelled: "ban",
 };
 
 function StatusIcon({ name }) {
@@ -65,24 +67,27 @@ function StatusIcon({ name }) {
   );
 }
 
-// Displays an event or registration status with colour, icon, and readable text.
-export default function StatusBadge({ status, className = "" }) {
+// C3 - shows a status with its colour, icon, and readable words (never colour alone).
+// kind: "registration" (Confirmed, Pending, Waitlisted...) or "event" (Pending, Approved, Rejected, Cancelled)
+export default function StatusBadge({ status, kind = "registration", className = "" }) {
   const raw = typeof status === "string" ? status.trim() : "";
-  const key = raw.toLowerCase();
-  const config = STATUS_CONFIG[key] ?? {
-    label: raw || "Unknown",
-    modifier: "unknown",
-    icon: "info",
-  };
+  const info = describeStatus(raw, kind);
+  const iconKey = Object.keys(ICONS).find((key) => key.toLowerCase() === raw.toLowerCase());
+  const icon = iconKey ? ICONS[iconKey] : "info";
+  const modifier = iconKey ? iconKey.toLowerCase() : "unknown";
 
-  const classes = ["status-badge", `status-badge--${config.modifier}`, className]
+  const classes = ["status-badge", `tone-${info.tone}`, `status-badge--${modifier}`, className]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <span className={classes} aria-label={`Status: ${config.label}`}>
-      <StatusIcon name={config.icon} />
-      <span>{config.label}</span>
+    <span
+      className={classes}
+      title={info.meaning || undefined}
+      aria-label={`Status: ${info.label}`}
+    >
+      <StatusIcon name={icon} />
+      <span>{info.label}</span>
     </span>
   );
 }
