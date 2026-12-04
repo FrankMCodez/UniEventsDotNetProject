@@ -13,15 +13,19 @@ namespace UniEventsAPI.Services;
 public class AccountService
 {
     public const string Issuer = "UniEvents";
+    private const string MfaAudience = "UniEvents-mfa";
     private readonly ApiContext _context;
     private readonly IPasswordHasher<string> _hasher;
     private readonly SigningCredentials _signingCredentials;
+    private readonly MfaService _mfa;
 
-    public AccountService(ApiContext context, IPasswordHasher<string> hasher, SigningCredentials signingCredentials)
+    public AccountService(ApiContext context, IPasswordHasher<string> hasher,
+        SigningCredentials signingCredentials, MfaService mfa)
     {
         _context = context;
         _hasher = hasher;
         _signingCredentials = signingCredentials;
+        _mfa = mfa;
     }
 
     public async Task<Account> Register(RegisterRequest request, CancellationToken ct)
@@ -54,6 +58,29 @@ public class AccountService
             _hasher.VerifyHashedPassword(email, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
             throw new ApiError(401, "Invalid email or password, or account is inactive.");
 
+        // Password is correct, but MFA is on: no real token yet, only a short-lived "next step" token.
+        if (user.TwoFactorEnabled)
+            return new LoginResponse(null, null, MfaRequired: true, MfaToken: CreateMfaToken(user));
+
+        return CreateSession(user);
+    }
+
+    public async Task<LoginResponse> LoginWithMfa(MfaLoginRequest request, CancellationToken ct)
+    {
+        int userId = ReadMfaToken(request.MfaToken);
+        var user = await _context.Users.FindAsync([userId], ct);
+        if (user is null || !user.IsActive || !user.TwoFactorEnabled)
+            throw new ApiError(401, "Sign in again.");
+
+        if (!_mfa.VerifyLoginCode(user, request.Code))
+            throw new ApiError(401, "The code is not valid or was already used.");
+
+        await _context.SaveChangesAsync(ct);   // saves LastTotpStep / the used recovery code
+        return CreateSession(user);
+    }
+
+    private LoginResponse CreateSession(User user)
+    {
         Claim[] claims =
         [
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -63,6 +90,38 @@ public class AccountService
             signingCredentials: _signingCredentials);
         var account = new Account(user.Id, user.FullName, user.Email, user.Role, user.IsActive);
         return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), account);
+    }
+
+    // 5-minute token with NO role claim, so ValidateAccount rejects it on every normal endpoint.
+    private string CreateMfaToken(User user)
+    {
+        Claim[] claims = [new("sub", user.Id.ToString()), new("purpose", "mfa")];
+        var token = new JwtSecurityToken(Issuer, MfaAudience, claims, expires: DateTime.UtcNow.AddMinutes(5),
+        signingCredentials: _signingCredentials);
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    private int ReadMfaToken(string mfaToken)
+    {
+        try
+        {
+            new JwtSecurityTokenHandler().ValidateToken(mfaToken, new TokenValidationParameters
+            {
+                ValidIssuer = Issuer,
+                ValidAudience = MfaAudience,
+                IssuerSigningKey = _signingCredentials.Key,
+                ValidateIssuerSigningKey = true,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            }, out var validated);
+
+            var jwt = (JwtSecurityToken)validated;
+            if (jwt.Claims.Any(c => c.Type == "purpose" && c.Value == "mfa") &&
+                int.TryParse(jwt.Subject, out int id))
+                return id;
+        }
+        catch (Exception ex) when (ex is SecurityTokenException or ArgumentException) { }
+        throw new ApiError(401, "The sign-in step expired. Sign in again.");
     }
 
     public Task<bool> IsCurrent(int id, string role, CancellationToken ct)

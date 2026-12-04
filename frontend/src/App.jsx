@@ -8,12 +8,13 @@ import MyEvents from "./components/MyEvents";
 import OrganizerEvents from "./components/OrganizerEvents";
 import EventForm from "./components/EventForm";
 import AdminPanel from "./components/AdminPanel";
+import MfaSetup from "./components/MfaSetup";
 
 // Extra menu items per role (Home is always first). [page key, label]
 const MENU = {
-  Student: [["events", "Events"], ["my", "My Events"]],
-  Organizer: [["events", "Browse Events"], ["organized", "My Events"], ["create", "Create Event"]],
-  Admin: [["admin", "Admin"]],
+  Student: [["events", "Events"], ["my", "My Events"], ["security", "Security"]],
+  Organizer: [["events", "Browse Events"], ["organized", "My Events"], ["create", "Create Event"], ["security", "Security"]],
+  Admin: [["admin", "Admin"], ["security", "Security"]],
 };
 
 export default function App() {
@@ -83,6 +84,7 @@ export default function App() {
               />
             )}
             {current === "admin" && <AdminPanel />}
+            {current === "security" && <MfaSetup onDone={() => navigate("home")} />}
           </main>
         </div>
       )}

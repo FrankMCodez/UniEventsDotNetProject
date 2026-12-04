@@ -3,12 +3,17 @@ using Microsoft.Extensions.FileProviders;
 using UniEventsAPI.Configuration;
 using UniEventsAPI.Data;
 using UniEventsAPI.Services;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<ApiContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("UniEvents")));
+
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<MfaService>();
+builder.Services.AddDataProtection().SetApplicationName("UniEvents");
+
 builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddSingleton<PosterStorage>();
