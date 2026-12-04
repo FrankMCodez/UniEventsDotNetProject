@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
-import { getEvents, getCategories, joinEvent } from "../services/EventService";
+import { getEvents, getCategories } from "../services/EventService";
+import useMyStatuses from "../hooks/useMyStatuses";
 import EventCard from "./EventCard";
+import StudentEventAction from "./StudentEventAction";
 import Notice from "./Notice";
-import ActionButton from "./ui/ActionButton";
 
-// Approved upcoming events with search and filters. Students also get a Join button.
+// Approved upcoming events with search and filters.
+// Students see their registration status and one action per card via useMyStatuses + StudentEventAction (Mihigo, C2-C4).
 export default function EventFeed({ role }) {
+  const isStudent = role === "Student";
   const [events, setEvents] = useState([]);
   const [categories, setCategories] = useState([]);
   const [filters, setFilters] = useState({ keyword: "", categoryId: "", date: "" });
   const [message, setMessage] = useState(null);
+  const { statusOf, reload: reloadStatuses } = useMyStatuses(isStudent);
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => {});
@@ -31,26 +35,24 @@ export default function EventFeed({ role }) {
     loadEvents(filters);
   }
 
-  async function handleJoin(id) {
-    try {
-      const result = await joinEvent(id);
-      setMessage({ type: "ok", text: result?.message ?? "You joined the event. It is now in My Events." });
-      loadEvents(filters);
-    } catch (err) {
-      setMessage({ type: "error", text: err.message });
-    }
+  function afterAction(result) {
+    setMessage(result);
+    loadEvents(filters);
+    reloadStatuses();
   }
 
   return (
     <div>
       <h2>Upcoming events</h2>
-      <form className="row" onSubmit={handleSearch}>
+      <form className="row" onSubmit={handleSearch} role="search">
         <input
+          aria-label="Search title or description"
           placeholder="Search title or description"
           value={filters.keyword}
           onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
         />
         <select
+          aria-label="Category"
           value={filters.categoryId}
           onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}
         >
@@ -63,6 +65,7 @@ export default function EventFeed({ role }) {
         </select>
         <input
           type="date"
+          aria-label="Date"
           value={filters.date}
           onChange={(e) => setFilters({ ...filters, date: e.target.value })}
         />
@@ -73,14 +76,12 @@ export default function EventFeed({ role }) {
       <div className="grid">
         {events.map((ev) => (
           <EventCard key={ev.id} event={ev}>
-            {role === "Student" && (
-              <ActionButton
-                onClick={() => handleJoin(ev.id)}
-                disabled={ev.seatsRemaining <= 0}
-                workingLabel="Joining..."
-              >
-                {ev.seatsRemaining <= 0 ? "Full" : "Join"}
-              </ActionButton>
+            {isStudent && (
+              <StudentEventAction
+                event={ev}
+                registration={statusOf(ev.id)}
+                onDone={afterAction}
+              />
             )}
           </EventCard>
         ))}

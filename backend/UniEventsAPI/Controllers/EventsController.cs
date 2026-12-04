@@ -40,6 +40,14 @@ public class EventsController : ControllerBase
         return Ok(await _registrations.GetMyEvents(UserId, ct));
     }
 
+    // C2 (Mihigo) - the signed-in student's status for every event: [{ eventId, status, checkedIn }]
+    [Authorize(Roles = "Student")]
+    [HttpGet("my-statuses")]
+    public async Task<ActionResult<List<MyRegistration>>> GetMyStatuses(CancellationToken ct)
+    {
+        return Ok(await _registrations.GetMyStatuses(UserId, ct));
+    }
+
     // Returns { status, message }: Confirmed, Pending (Approval events) or Waitlisted (event full).
     [Authorize(Roles = "Student")]
     [HttpPost("{id:int}/join")]
@@ -103,6 +111,30 @@ public class EventsController : ControllerBase
     {
         var attendees = await _registrations.GetAttendees(id, UserId, ct);
         return Ok(new { count = attendees.Count, attendees });
+    }
+
+    // C1 (Mihigo) - Pending and Waitlisted students for the organizer's event
+    [Authorize(Roles = "Organizer")]
+    [HttpGet("{id:int}/requests")]
+    public async Task<ActionResult<List<JoinRequest>>> GetJoinRequests(int id, CancellationToken ct)
+    {
+        return Ok(await _registrations.GetJoinRequests(id, UserId, ct));
+    }
+
+    [Authorize(Roles = "Organizer")]
+    [HttpPost("{id:int}/requests/{userId:int}/approve")]
+    public async Task<IActionResult> ApproveRequest(int id, int userId, CancellationToken ct)
+    {
+        await _registrations.Approve(id, UserId, userId, ct);
+        return NoContent();
+    }
+
+    [Authorize(Roles = "Organizer")]
+    [HttpPost("{id:int}/requests/{userId:int}/reject")]
+    public async Task<IActionResult> RejectRequest(int id, int userId, CancellationToken ct)
+    {
+        await _registrations.Reject(id, UserId, userId, ct);
+        return NoContent();
     }
 
     [Authorize(Roles = "Organizer")]

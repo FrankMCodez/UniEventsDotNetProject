@@ -27,6 +27,20 @@ public static class RegistrationRules
 
     public static bool CanLeave(string status, bool checkedIn) => IsActive(status) && !checkedIn;
 
+    // The organizer can approve or reject only requests that are waiting for a decision.
+    public static bool CanDecide(string status) => status == RegistrationStatus.Pending;
+
+    public static string DecideOutcome(bool approve)
+        => approve ? RegistrationStatus.Confirmed : RegistrationStatus.Rejected;
+
+    // Pending requests appear before Waitlisted entries.
+    public static int RequestSortKey(string status)
+        => status == RegistrationStatus.Pending ? 0 : 1;
+
+    // Only Confirmed registrations on Approved events can be checked in.
+    public static bool CanCheckIn(string eventStatus, string? registrationStatus)
+        => eventStatus == "Approved" && registrationStatus == RegistrationStatus.Confirmed;
+
     // The message shown to the student after pressing Join.
     public static string JoinMessage(string status) => status switch
     {

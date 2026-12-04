@@ -205,3 +205,38 @@
     animation: none;
   }
 }
+
+/* Friday (Mihigo): card status + single action row, search spacing, sr-only captions, dark-mode danger button */
+.student-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.attendees input[type="search"] {
+  margin: 6px 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.action-danger {
+  background: #b42318;
+  color: #fff;
+}
+
+.action-danger:hover:not(:disabled) {
+  background: #912018;
+}

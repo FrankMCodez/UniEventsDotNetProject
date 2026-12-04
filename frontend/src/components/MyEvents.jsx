@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import { getMyEvents, leaveEvent } from "../services/EventService";
+import { getMyEvents } from "../services/EventService";
+import useMyStatuses from "../hooks/useMyStatuses";
 import EventCard from "./EventCard";
-import Notice from "./Notice";
-import ActionButton from "./ui/ActionButton";
+import StudentEventAction from "./StudentEventAction";
 import StatusLegend from "./ui/StatusLegend";
+import Notice from "./Notice";
 
-// Student: events I joined
+// Student: events I joined, with status (Confirmed / Pending / Waitlisted) and one action each.
 export default function MyEvents() {
   const [events, setEvents] = useState([]);
   const [message, setMessage] = useState(null);
+  const [showLegend, setShowLegend] = useState(false);
+  const { statusOf, reload: reloadStatuses } = useMyStatuses(true);
 
   useEffect(() => {
     load();
@@ -22,28 +25,36 @@ export default function MyEvents() {
     }
   }
 
-  async function handleLeave(id) {
-    try {
-      await leaveEvent(id);
-      setMessage({ type: "ok", text: "You left the event." });
-      load();
-    } catch (err) {
-      setMessage({ type: "error", text: err.message });
-    }
+  function afterAction(result) {
+    setMessage(result);
+    load();
+    reloadStatuses();
   }
 
   return (
     <div>
       <h2>My Events</h2>
-      <StatusLegend />
+      <p>
+        <button
+          type="button"
+          className="link"
+          aria-expanded={showLegend}
+          onClick={() => setShowLegend(!showLegend)}
+        >
+          {showLegend ? "Hide" : "What do the colours mean?"}
+        </button>
+      </p>
+      {showLegend && <StatusLegend />}
       <Notice message={message} />
       {events.length === 0 && <p className="muted">You have not joined any event yet.</p>}
       <div className="grid">
         {events.map((ev) => (
           <EventCard key={ev.id} event={ev}>
-            <ActionButton variant="danger" onClick={() => handleLeave(ev.id)} workingLabel="Leaving...">
-              Leave
-            </ActionButton>
+            <StudentEventAction
+              event={ev}
+              registration={statusOf(ev.id)}
+              onDone={afterAction}
+            />
           </EventCard>
         ))}
       </div>
