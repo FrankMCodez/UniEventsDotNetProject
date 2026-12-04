@@ -163,3 +163,38 @@
 @media (prefers-reduced-motion: reduce) {
   .home .tile, .home .tile.skeleton { transition: none; animation: none; }
 }
+
+/* ---------- Light mode (G2, Frank) ----------
+   The home page is designed dark; these lines give it a light version when the theme switch is on light. */
+[data-theme="light"] .home {
+  --navy-950: #f4f6fb; --navy-900: #ffffff; --navy-800: #ffffff; --navy-700: #eef2fa; --navy-600: #dbe4f6;
+  --text: #1d2433; --muted: #5b6475; --green: #12805c; --amber: #a15c07; --red: #c2352b;
+}
+[data-theme="light"] .home h1, [data-theme="light"] .home h2, [data-theme="light"] .home h3,
+[data-theme="light"] .home .stats strong, [data-theme="light"] .home .footer-title { color: #0b1533; }
+[data-theme="light"] .home .hero {
+  background: radial-gradient(ellipse at top right, #d6e3ff 0%, transparent 55%), linear-gradient(180deg, #ffffff, #f4f6fb);
+}
+[data-theme="light"] .home .eyebrow { color: #8a5a00; }
+[data-theme="light"] .home .search-bar,
+[data-theme="light"] .home .ticket,
+[data-theme="light"] .home .tile,
+[data-theme="light"] .home .stats div,
+[data-theme="light"] .home .steps li,
+[data-theme="light"] .home .empty { border: 1px solid #d9dfec; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+[data-theme="light"] .home .search-bar .field { border-color: #e4e8f1; color: #5b6475; }
+[data-theme="light"] .home .search-bar input, [data-theme="light"] .home .search-bar select { color: #1d2433; }
+[data-theme="light"] .home .search-bar input[type="date"] { color-scheme: light; }
+[data-theme="light"] .home .chip { border-color: #d9dfec; }
+[data-theme="light"] .home .chip.active { background: #0b1533; color: #fff; }
+[data-theme="light"] .home .btn-soft { color: #1f3864; }
+[data-theme="light"] .home .btn-soft:hover:not(:disabled) { background: #c9d6f2; }
+[data-theme="light"] .home .btn-ghost { color: #8a5a00; border-color: #d9a640; }
+[data-theme="light"] .home .ticket-stub { border-left-color: #cfd6e6; }
+[data-theme="light"] .home .tile-foot, [data-theme="light"] .home .site-footer { border-color: #e4e8f1; }
+[data-theme="light"] .home .arrows button { color: #1d2433; border-color: #d9dfec; }
+[data-theme="light"] .home .steps li::after { color: rgba(11, 21, 51, 0.07); }
+[data-theme="light"] .home .pill { border: 1px solid #e4e8f1; }
+@media (max-width: 900px) {
+  [data-theme="light"] .home .ticket-stub { border-top-color: #cfd6e6; }
+}

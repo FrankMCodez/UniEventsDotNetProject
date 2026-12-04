@@ -56,9 +56,17 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 
+// Frank (H1): in production the React app is published into wwwroot and served by the API itself.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+// Frank (H1): an unknown /api/... address answers 404; any other address opens the React app.
+app.MapFallback("api/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound,
+    detail: "There is no API endpoint at this address."));
+app.MapFallbackToFile("index.html");
 app.Run();
 
 // Lets the automated tests (backend/UniEventsAPI.Tests) start the API in memory.
