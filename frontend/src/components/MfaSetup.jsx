@@ -4,7 +4,7 @@ import { getMfaStatus, setupMfa, enableMfa, disableMfa } from "../services/AuthS
 import Notice from "./Notice";
 import "./Mfa.css";
 
-export default function MfaSetup({ onDone }) {
+export default function MfaSetup({ required = false, onEnabled, onDone }) {
   const [status, setStatus] = useState(null); // { enabled, canDisable }
   const [step, setStep] = useState("intro"); // intro -> scan -> codes
   const [setup, setSetup] = useState(null);
@@ -45,6 +45,7 @@ export default function MfaSetup({ onDone }) {
       const result = await enableMfa(code);
       setRecoveryCodes(result.recoveryCodes);
       setStatus({ ...status, enabled: true });
+      onEnabled?.(); // staff can use their pages from now on
       setCode("");
       setStep("codes");
     });
@@ -78,6 +79,16 @@ export default function MfaSetup({ onDone }) {
         <Notice message={message} />
       </div>
 
+      {required && status && !status.enabled && (
+        <div role="alert">
+          <Notice
+            message={{
+              type: "error",
+              text: "Admin and Organizer accounts must turn on two-step verification before they can use their pages.",
+            }}
+          />
+        </div>
+      )}
       {!status && !message && <p className="muted">Loading...</p>}
 
       {status && step === "codes" && (

@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using UniEventsAPI.Data;
 using UniEventsAPI.Models;
+using UniEventsAPI.Configuration;
 
 namespace UniEventsAPI.Services;
 
@@ -89,7 +90,9 @@ public class AccountService
         var token = new JwtSecurityToken(Issuer, Issuer, claims, expires: DateTime.UtcNow.AddHours(1),
             signingCredentials: _signingCredentials);
         var account = new Account(user.Id, user.FullName, user.Email, user.Role, user.IsActive);
-        return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), account);
+        // E4: Admins and Organizers without MFA are sent to the Security page first.
+        bool mustEnrollMfa = MfaPolicy.IsRequiredFor(user.Role) && !user.TwoFactorEnabled;
+        return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), account, MustEnrollMfa: mustEnrollMfa);
     }
 
     // 5-minute token with NO role claim, so ValidateAccount rejects it on every normal endpoint.
