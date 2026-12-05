@@ -81,7 +81,9 @@ public sealed record JoinResult(string Status, string Message);
 
 public sealed record OrganizerEvent(EventDetails Event, string? RejectReason);
 public sealed record Account(int Id, string FullName, string Email, string Role, bool IsActive);
-public sealed record LoginResponse(string Token, Account User);
+public sealed record LoginResponse(string? Token, Account? User, bool MfaRequired = false,
+    string? MfaToken = null, bool MustEnrollMfa = false);
+
 public sealed record Attendee(int UserId, string FullName, DateTimeOffset RegisteredAt, DateTimeOffset? CheckInTime);
 public sealed record EventReport(int EventId, string Title, string Status, int Registrations, int Attended,
     decimal AttendanceRatePercent);

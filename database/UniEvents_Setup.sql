@@ -14,7 +14,6 @@ GO
 
 USE UniEventsDataB;
 GO
-
 CREATE TABLE dbo.Users (
     Id            int IDENTITY(1,1) NOT NULL PRIMARY KEY,
     FullName      nvarchar(100)  NOT NULL,
@@ -22,7 +21,14 @@ CREATE TABLE dbo.Users (
     PasswordHash  nvarchar(500)  NOT NULL,
     Role          nvarchar(20)   NOT NULL DEFAULT ('Student'),
     IsActive      bit            NOT NULL DEFAULT (1),
-    CONSTRAINT CK_Users_Role CHECK (Role IN ('Student', 'Organizer', 'Admin'))
+    TwoFactorEnabled       bit            NOT NULL DEFAULT (0),
+    TotpSecret             nvarchar(500)  NULL,
+    RecoveryCodes          nvarchar(2000) NULL,
+    LastTotpStep           bigint         NULL,
+    OrganizerRequestStatus nvarchar(20)   NULL,
+    OrganizerRequestedAt   datetimeoffset NULL,
+    CONSTRAINT CK_Users_Role CHECK (Role IN ('Student', 'Organizer', 'Admin')),
+    CONSTRAINT CK_Users_OrganizerRequestStatus CHECK (OrganizerRequestStatus IS NULL OR OrganizerRequestStatus IN ('Pending', 'Approved', 'Rejected'))
 );
 GO
 

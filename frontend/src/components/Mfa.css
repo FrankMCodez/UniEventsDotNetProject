@@ -1,0 +1,7 @@
+.field-label { font-weight: 600; }
+.mfa-qr { background: #fff; padding: 12px; width: fit-content; border: 1px solid var(--line); border-radius: 8px; }
+.mfa-key, .mfa-codes li { background: #f4f6fb; color: #1a1a1a; padding: 6px 10px; border-radius: 6px; font-family: monospace; font-size: 1.05rem; }
+.mfa-key { word-break: break-all; letter-spacing: .08em; }
+.mfa-codes { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.mfa-codes li { text-align: center; }
+.mfa-check { display: flex; align-items: center; gap: 8px; }

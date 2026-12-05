@@ -2,14 +2,18 @@ import { request } from "./api";
 
 export const getCategories = () => request("/api/categories");
 
-// Feed with optional search and filters
-export function getEvents({ keyword, categoryId, date } = {}) {
-  const query = new URLSearchParams();
+// F1 (Uwera) - the feed is paged: { items, total, page, pageSize, totalPages }
+export function getEventPage({ keyword, categoryId, date } = {}, page = 1, pageSize = 12) {
+  const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (keyword) query.set("keyword", keyword);
   if (categoryId) query.set("categoryId", categoryId);
   if (date) query.set("date", date);
-  const text = query.toString();
-  return request(`/api/events${text ? "?" + text : ""}`);
+  return request(`/api/events?${query}`);
+}
+
+// The first 50 upcoming events as a plain list (used by the home page).
+export async function getEvents(filters = {}) {
+  return (await getEventPage(filters, 1, 50)).items;
 }
 
 // Student

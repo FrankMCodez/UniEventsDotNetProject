@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,11 +21,12 @@ public class EventsController : ControllerBase
         _registrations = registrations;
     }
 
+    // F1 (Uwera) - paged: GET /api/events?page=1&pageSize=12  ->  { items, total, page, pageSize, totalPages }
     [HttpGet]
-    public async Task<ActionResult<List<EventDetails>>> GetAll(string? keyword, int? categoryId, DateOnly? date,
-        CancellationToken ct)
+    public async Task<ActionResult<PagedResult<EventDetails>>> GetAll(string? keyword, int? categoryId, DateOnly? date,
+        [Range(1, 10_000)] int page = 1, [Range(1, 50)] int pageSize = 12, CancellationToken ct = default)
     {
-        return Ok(await _events.GetFeed(keyword, categoryId, date, ct));
+        return Ok(await _events.GetFeed(keyword, categoryId, date, page, pageSize, ct));
     }
 
     [HttpGet("{id:int}")]

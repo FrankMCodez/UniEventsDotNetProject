@@ -15,10 +15,13 @@ import EventCard from "./EventCard";
 import Notice from "./Notice";
 import StatusBadge from "./ui/StatusBadge";
 import ActionButton from "./ui/ActionButton";
+import useConfirm from "./ui/useConfirm";
+import usePrompt from "./ui/usePrompt";
 
 function PendingEvents() {
   const [items, setItems] = useState([]);
   const [message, setMessage] = useState(null);
+  const [promptDialog, prompt] = usePrompt();
 
   useEffect(() => {
     load();
@@ -42,9 +45,16 @@ function PendingEvents() {
     }
   }
 
-  function handleReject(id) {
-    const reason = window.prompt("Reason for rejecting this event:");
-    if (reason && reason.trim()) return handle(() => rejectEvent(id, reason), "Event rejected.");
+  // G7 (Frank): an accessible dialog instead of the browser's prompt()
+  async function handleReject(event) {
+    const reason = await prompt({
+      title: `Reject "${event.title}"?`,
+      label: "Reason for the organizer",
+      hint: "The organizer sees this reason and can fix the event.",
+      confirmLabel: "Reject event",
+      tone: "danger",
+    });
+    if (reason) handle(() => rejectEvent(event.id, reason), "Event rejected.");
   }
 
   return (
@@ -60,12 +70,13 @@ function PendingEvents() {
             >
               Approve
             </ActionButton>
-            <ActionButton variant="danger" onClick={() => handleReject(event.id)} workingLabel="Rejecting...">
+            <ActionButton variant="danger" onClick={() => handleReject(event)} workingLabel="Rejecting...">
               Reject
             </ActionButton>
           </EventCard>
         ))}
       </div>
+      {promptDialog}
     </div>
   );
 }
@@ -88,17 +99,18 @@ function UserRow({ user, onSaved, onError }) {
       <td>{user.fullName}</td>
       <td>{user.email}</td>
       <td>
-        <select value={role} onChange={(e) => setRole(e.target.value)}>
+        <select aria-label={`Role of ${user.fullName}`} value={role} onChange={(e) => setRole(e.target.value)}>
           <option>Student</option>
           <option>Organizer</option>
           <option>Admin</option>
         </select>
       </td>
       <td>
-        <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+        <input type="checkbox" aria-label={`${user.fullName} is active`} checked={isActive}
+          onChange={(e) => setIsActive(e.target.checked)} />
       </td>
       <td>
-        <ActionButton onClick={save} workingLabel="Saving...">
+        <ActionButton onClick={save} workingLabel="Saving..." aria-label={`Save ${user.fullName}`}>
           Save
         </ActionButton>
       </td>
@@ -126,13 +138,14 @@ function Users() {
     <div>
       <Notice message={message} />
       <table>
+        <caption className="sr-only">Users</caption>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Active</th>
-            <th />
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Active</th>
+            <th scope="col"><span className="sr-only">Save</span></th>
           </tr>
         </thead>
         <tbody>
@@ -157,6 +170,8 @@ function Categories() {
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState("");
   const [message, setMessage] = useState(null);
+  const [promptDialog, prompt] = usePrompt();
+  const [confirmDialog, confirm] = useConfirm();
 
   useEffect(() => {
     load();
@@ -186,31 +201,45 @@ function Categories() {
     setName("");
   }
 
-  function handleRename(c) {
-    const newName = window.prompt("New name:", c.name);
-    if (newName && newName.trim()) run(() => renameCategory(c.id, newName), "Category renamed.");
+  // G7 (Frank): accessible dialogs instead of prompt() and an unconfirmed delete
+  async function handleRename(c) {
+    const newName = await prompt({ title: "Rename category", label: "New name", initialValue: c.name, maxLength: 80 });
+    if (newName && newName !== c.name) run(() => renameCategory(c.id, newName), "Category renamed.");
+  }
+
+  async function handleDelete(c) {
+    const ok = await confirm({
+      title: `Delete "${c.name}"?`,
+      message: "Categories that are used by events cannot be deleted.",
+      confirmLabel: "Delete category",
+      tone: "danger",
+    });
+    if (ok) run(() => deleteCategory(c.id), "Category deleted.");
   }
 
   return (
     <div>
       <Notice message={message} />
       <form className="row" onSubmit={handleAdd}>
-        <input placeholder="New category name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
+        <input aria-label="New category name" placeholder="New category name" value={name}
+          onChange={(e) => setName(e.target.value)} required maxLength={80} />
         <button type="submit">Add</button>
       </form>
       <table>
+        <caption className="sr-only">Categories</caption>
         <tbody>
           {categories.map((c) => (
             <tr key={c.id}>
               <td>{c.name}</td>
               <td className="actions">
-                <button className="secondary" onClick={() => handleRename(c)}>
+                <button className="secondary" onClick={() => handleRename(c)} aria-label={`Rename ${c.name}`}>
                   Rename
                 </button>
                 <ActionButton
                   variant="danger"
-                  onClick={() => run(() => deleteCategory(c.id), "Category deleted.")}
+                  onClick={() => handleDelete(c)}
                   workingLabel="Deleting..."
+                  aria-label={`Delete ${c.name}`}
                 >
                   Delete
                 </ActionButton>
@@ -219,6 +248,8 @@ function Categories() {
           ))}
         </tbody>
       </table>
+      {promptDialog}
+      {confirmDialog}
     </div>
   );
 }
@@ -241,13 +272,14 @@ function Report() {
         <strong>{report.totalAttended}</strong> attended
       </p>
       <table>
+        <caption className="sr-only">Attendance per event</caption>
         <thead>
           <tr>
-            <th>Event</th>
-            <th>Status</th>
-            <th>Registered</th>
-            <th>Attended</th>
-            <th>Attendance rate</th>
+            <th scope="col">Event</th>
+            <th scope="col">Status</th>
+            <th scope="col">Registered</th>
+            <th scope="col">Attended</th>
+            <th scope="col">Attendance rate</th>
           </tr>
         </thead>
         <tbody>
@@ -279,9 +311,9 @@ export default function AdminPanel() {
   return (
     <div>
       <h2>Admin</h2>
-      <div className="tabs sub">
+      <div className="tabs sub" role="group" aria-label="Admin sections">
         {TABS.map(([key, label]) => (
-          <button key={key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}>
+          <button key={key} className={tab === key ? "active" : ""} aria-pressed={tab === key} onClick={() => setTab(key)}>
             {label}
           </button>
         ))}

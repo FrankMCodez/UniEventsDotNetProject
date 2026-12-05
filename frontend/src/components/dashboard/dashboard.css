@@ -1,0 +1,20 @@
+/* D1-D3 (Uwera) - dashboard pages. Colours come from Frank's theme. */
+.dashboard h2 { margin-bottom: 4px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--neutral-fg, #475467);
+  border-radius: var(--radius, 10px); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.stat-card strong { font-size: 30px; line-height: 1.1; color: var(--text); }
+.stat-card span { color: var(--text-muted); font-size: 14px; }
+.stat-card small { color: var(--text-muted); font-size: 12px; }
+.stat-card.tone-ok { border-left-color: var(--ok-fg); }
+.stat-card.tone-warn { border-left-color: var(--warn-fg); }
+.stat-card.tone-info { border-left-color: var(--info-fg); }
+.stat-card.tone-danger { border-left-color: var(--danger-fg); }
+.dash-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius, 10px); padding: 16px 18px; margin-bottom: 18px; }
+.dash-section h3 { margin: 0 0 10px; }
+.bar-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 160px; padding-top: 8px; }
+.bar-chart .bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.bar-chart .bar span.fill { width: 100%; max-width: 42px; background: var(--primary); border-radius: 6px 6px 0 0; min-height: 2px; }
+.bar-chart .bar b { color: var(--text); }
+.activity-filter { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin: 12px 0; }
+.activity-filter label { display: flex; flex-direction: column; gap: 4px; min-width: 220px; }

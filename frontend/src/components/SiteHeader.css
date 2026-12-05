@@ -31,3 +31,10 @@
   .site-user { margin-left: auto; }
   .who { display: none; }
 }
+
+/* G1 (Frank): "Skip to main content" - hidden until it gets keyboard focus */
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 50; background: #f5b836; color: #0b1533;
+  padding: 8px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; transition: top .15s ease;
+}
+.skip-link:focus { top: 8px; outline: 2px solid #fff; outline-offset: 2px; }
