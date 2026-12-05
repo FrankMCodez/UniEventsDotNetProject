@@ -1,0 +1,54 @@
+/* G2 - one set of colours for the whole app, in light and dark.
+   Components use these variables (var(--surface), var(--text)...) instead of fixed colours.
+   The theme is chosen on <html data-theme="light|dark"> by theme.js. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #eef2fa;
+  --border: #d9dfec;
+  --text: #1d2433;
+  --text-muted: #5b6475;
+  --primary: #2e5597;
+  --primary-hover: #1f3864;
+  --primary-contrast: #ffffff;
+  --accent: #f5b836;          /* AUCA gold */
+  --accent-text: #8a5a00;     /* gold that is readable on white */
+  --focus: #2e5597;
+  --ok-bg: #d1fadf;      --ok-fg: #05603a;
+  --warn-bg: #fef0c7;    --warn-fg: #93370d;
+  --info-bg: #dbe8ff;    --info-fg: #1d4ed8;
+  --danger-bg: #fee4e2;  --danger-fg: #b42318;
+  --neutral-bg: #eceff4; --neutral-fg: #475467;
+  --overlay: rgba(11, 21, 51, 0.55);
+  --shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+  --radius: 10px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #070e26;
+  --surface: #111d45;
+  --surface-2: #1a2a5e;
+  --border: #2a3a70;
+  --text: #e8ecf8;
+  --text-muted: #9aa6c7;
+  --primary: #4f8bff;
+  --primary-hover: #6d9fff;
+  --primary-contrast: #06102c;
+  --accent: #f5b836;
+  --accent-text: #f5b836;
+  --focus: #f5b836;
+  --ok-bg: rgba(54, 194, 138, 0.16);    --ok-fg: #5fd6a4;
+  --warn-bg: rgba(245, 184, 54, 0.16);  --warn-fg: #f7c65c;
+  --info-bg: rgba(79, 139, 255, 0.18);  --info-fg: #8fb4ff;
+  --danger-bg: rgba(240, 113, 103, 0.16); --danger-fg: #f59b93;
+  --neutral-bg: rgba(154, 166, 199, 0.16); --neutral-fg: #c0c8de;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -48,7 +48,9 @@ git checkout <your-branch>
 ```
 
 ### 2. Database (SSMS)
-Open `database/UniEvents_Setup.sql` in SSMS and press **Execute**. It creates `UniEventsDataB` if it does not exist.
+1. Open `database/UniEvents_Setup.sql` in SSMS and press **Execute**. It creates `UniEventsDataB` if it does not exist.
+2. Then run every script in `database/migrations/` **in number order** (`002_…`, `003_…`, `004_…`).
+   Each one is safe to run again. Repeat this after every `git pull origin main` — see `database/migrations/README.md`.
 
 ### 3. Your own connection string (User Secrets — never committed)
 `appsettings.json` uses `Server=.\SQLEXPRESS`. If your SQL Server has a different name, **do not edit appsettings.json** — set it only on your computer:
