@@ -13,6 +13,7 @@ public class ApiContext : DbContext
     public DbSet<EventCategory> Categories { get; set; } = null!;
     public DbSet<Event> Events { get; set; } = null!;
     public DbSet<Registration> Registrations { get; set; } = null!;
+    public DbSet<ActivityLog> ActivityLogs { get; set; } = null!;   // Uwera (E5)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

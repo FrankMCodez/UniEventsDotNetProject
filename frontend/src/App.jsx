@@ -8,13 +8,17 @@ import MyEvents from "./components/MyEvents";
 import OrganizerEvents from "./components/OrganizerEvents";
 import EventForm from "./components/EventForm";
 import AdminPanel from "./components/AdminPanel";
+import StudentDashboard from "./components/dashboard/StudentDashboard";
+import OrganizerDashboard from "./components/dashboard/OrganizerDashboard";
+import AdminDashboard from "./components/dashboard/AdminDashboard";
+import ActivityLogPage from "./components/dashboard/ActivityLogPage";
 import MfaSetup from "./components/MfaSetup";
 
 // Extra menu items per role (Home is always first). [page key, label]
 const MENU = {
-  Student: [["events", "Events"], ["my", "My Events"], ["security", "Security"]],
-  Organizer: [["events", "Browse Events"], ["organized", "My Events"], ["create", "Create Event"], ["security", "Security"]],
-  Admin: [["admin", "Admin"], ["security", "Security"]],
+  Student: [["dashboard", "Dashboard"], ["events", "Events"], ["my", "My Events"], ["security", "Security"]],
+  Organizer: [["dashboard", "Dashboard"], ["events", "Browse Events"], ["organized", "My Events"], ["create", "Create Event"], ["security", "Security"]],
+  Admin: [["dashboard", "Dashboard"], ["admin", "Admin"], ["activity", "Activity log"], ["security", "Security"]],
 };
 
 export default function App() {
@@ -95,6 +99,10 @@ export default function App() {
               />
             )}
             {current === "admin" && <AdminPanel />}
+            {current === "dashboard" && user.role === "Student" && <StudentDashboard onOpenMyEvents={() => navigate("my")} />}
+            {current === "dashboard" && user.role === "Organizer" && <OrganizerDashboard />}
+            {current === "dashboard" && user.role === "Admin" && <AdminDashboard onOpenActivity={() => navigate("activity")} />}
+            {current === "activity" && <ActivityLogPage />}
             {current === "security" && <MfaSetup onDone={() => navigate("home")} />}
           </div>
         )}

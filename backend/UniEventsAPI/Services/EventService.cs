@@ -16,7 +16,9 @@ public class EventService
         _posters = posters;
     }
 
-    public async Task<List<EventDetails>> GetFeed(string? keyword, int? categoryId, DateOnly? date, CancellationToken ct)
+    // F1 (Uwera) - returns one page of the feed; the database only sends the rows of that page.
+    public async Task<PagedResult<EventDetails>> GetFeed(string? keyword, int? categoryId, DateOnly? date,
+        int page, int pageSize, CancellationToken ct)
     {
         var now = DateTime.UtcNow.AddHours(2);
         var today = DateOnly.FromDateTime(now);
@@ -34,8 +36,9 @@ public class EventService
         if (date.HasValue)
             events = events.Where(item => item.EventDate == date.Value);
 
-        var rows = await EventRows(events).ToListAsync(ct);
-        return rows.Select(row => row.Event).ToList();
+        int total = await events.CountAsync(ct);
+        var rows = await EventRows(events).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return new PagedResult<EventDetails>(rows.Select(row => row.Event).ToList(), total, page, pageSize);
     }
 
     public async Task<EventDetails> GetDetails(int id, CancellationToken ct)

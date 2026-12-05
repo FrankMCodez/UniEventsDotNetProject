@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UniEventsAPI.Models;
@@ -13,11 +14,14 @@ public class AdminController : ControllerBase
 {
     private readonly AccountService _accounts;
     private readonly EventService _events;
+    private readonly ActivityService _activity;
+    private int AdminId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    public AdminController(AccountService accounts, EventService events)
+    public AdminController(AccountService accounts, EventService events, ActivityService activity)
     {
         _accounts = accounts;
         _events = events;
+        _activity = activity;
     }
 
     [HttpGet("users")]
@@ -29,8 +33,9 @@ public class AdminController : ControllerBase
     [HttpPut("users/{id:int}")]
     public async Task<IActionResult> UpdateUser(int id, UserUpdate request, CancellationToken ct)
     {
-        int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        await _accounts.UpdateUser(id, adminId, request, ct);
+        await _accounts.UpdateUser(id, AdminId, request, ct);
+        await _activity.Record(AdminId, ActivityActions.UserUpdated, "User", id,
+            $"Role {request.Role}, {(request.IsActive == true ? "active" : "inactive")}", ct);
         return NoContent();
     }
 
@@ -44,6 +49,7 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> Approve(int id, CancellationToken ct)
     {
         await _events.Review(id, null, ct);
+        await _activity.Record(AdminId, ActivityActions.EventApproved, "Event", id, ct: ct);
         return NoContent();
     }
 
@@ -51,7 +57,16 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> Reject(int id, RejectRequest request, CancellationToken ct)
     {
         await _events.Review(id, request.Reason, ct);
+        await _activity.Record(AdminId, ActivityActions.EventRejected, "Event", id, request.Reason, ct);
         return NoContent();
+    }
+
+    // E5 (Uwera) - Activity log page: GET /api/admin/activity?page=1&pageSize=20&action=SignInFailed
+    [HttpGet("activity")]
+    public async Task<ActionResult<PagedResult<ActivityItem>>> GetActivity(string? action,
+        [Range(1, 10_000)] int page = 1, [Range(1, 100)] int pageSize = 20, CancellationToken ct = default)
+    {
+        return Ok(await _activity.GetPage(action, page, pageSize, ct));
     }
 
     [HttpGet("reports")]

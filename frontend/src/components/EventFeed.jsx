@@ -1,24 +1,36 @@
 import { useEffect, useState } from "react";
-import { getEvents, getCategories, joinEvent } from "../services/EventService";
+import { getEventPage, getCategories } from "../services/EventService";
+import useMyStatuses from "../hooks/useMyStatuses";
 import EventCard from "./EventCard";
+import StudentEventAction from "./StudentEventAction";
+import Pager from "./Pager";
 import Notice from "./Notice";
 
-// Approved upcoming events with search and filters. Students also get a Join button.
+const PAGE_SIZE = 12;
+
+// Approved upcoming events with search, filters and pages (Uwera, F1).
+// Students see their status on every card and one button for the next step (Mihigo, C2-C4).
 export default function EventFeed({ role }) {
-  const [events, setEvents] = useState([]);
+  const isStudent = role === "Student";
+  const [result, setResult] = useState(null); // { items, total, page, pageSize, totalPages }
   const [categories, setCategories] = useState([]);
   const [filters, setFilters] = useState({ keyword: "", categoryId: "", date: "" });
   const [message, setMessage] = useState(null);
+  const { statusOf, reload: reloadStatuses, error: statusesError } = useMyStatuses(isStudent);
+
+  useEffect(() => {
+    if (statusesError) setMessage({ type: "error", text: statusesError });
+  }, [statusesError]);
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => {});
-    loadEvents(filters);
+    loadPage(1, filters);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function loadEvents(f) {
+  async function loadPage(page, f = filters) {
     try {
-      setEvents(await getEvents(f));
+      setResult(await getEventPage(f, page, PAGE_SIZE));
     } catch (err) {
       setMessage({ type: "error", text: err.message });
     }
@@ -27,29 +39,34 @@ export default function EventFeed({ role }) {
   function handleSearch(e) {
     e.preventDefault();
     setMessage(null);
-    loadEvents(filters);
+    loadPage(1);
   }
 
-  async function handleJoin(id) {
-    try {
-      await joinEvent(id);
-      setMessage({ type: "ok", text: "You joined the event. It is now in My Events." });
-      loadEvents(filters);
-    } catch (err) {
-      setMessage({ type: "error", text: err.message });
-    }
+  function changePage(page) {
+    loadPage(page);
+    window.scrollTo(0, 0);
   }
+
+  function afterAction(outcome) {
+    setMessage(outcome);
+    loadPage(result?.page ?? 1);
+    reloadStatuses();
+  }
+
+  const events = result?.items ?? [];
 
   return (
     <div>
       <h2>Upcoming events</h2>
-      <form className="row" onSubmit={handleSearch}>
+      <form className="row" onSubmit={handleSearch} role="search">
         <input
+          aria-label="Search title or description"
           placeholder="Search title or description"
           value={filters.keyword}
           onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
         />
         <select
+          aria-label="Category"
           value={filters.categoryId}
           onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}
         >
@@ -62,24 +79,22 @@ export default function EventFeed({ role }) {
         </select>
         <input
           type="date"
+          aria-label="Date"
           value={filters.date}
           onChange={(e) => setFilters({ ...filters, date: e.target.value })}
         />
         <button type="submit">Search</button>
       </form>
       <Notice message={message} />
-      {events.length === 0 && <p className="muted">No upcoming events found.</p>}
+      {result && events.length === 0 && <p className="muted">No upcoming events found.</p>}
       <div className="grid">
         {events.map((ev) => (
           <EventCard key={ev.id} event={ev}>
-            {role === "Student" && (
-              <button onClick={() => handleJoin(ev.id)} disabled={ev.seatsRemaining <= 0}>
-                {ev.seatsRemaining <= 0 ? "Full" : "Join"}
-              </button>
-            )}
+            {isStudent && <StudentEventAction event={ev} registration={statusOf(ev.id)} onDone={afterAction} />}
           </EventCard>
         ))}
       </div>
+      <Pager result={result} onPage={changePage} label="Event pages" />
     </div>
   );
 }

@@ -3,17 +3,23 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using UniEventsAPI.Configuration;
 using UniEventsAPI.Data;
+using UniEventsAPI.Middleware;
 using UniEventsAPI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<ApiContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("UniEvents")));
+builder.Services.AddHttpContextAccessor();                  // Uwera (E5, F2)
+builder.Services.AddSingleton<DbTimingInterceptor>();       // Uwera (F2): measures database time
+builder.Services.AddDbContext<ApiContext>((services, options) =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("UniEvents"))
+        .AddInterceptors(services.GetRequiredService<DbTimingInterceptor>()));
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<MfaService>();
 builder.Services.AddDataProtection().SetApplicationName("UniEvents");
 builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<RegistrationService>();
+builder.Services.AddScoped<ActivityService>();     // Uwera (E5)
+builder.Services.AddScoped<DashboardService>();    // Uwera (D1-D3)
 builder.Services.AddSingleton<PosterStorage>();
 builder.Services.AddControllers(options =>
     options.Filters.Add<RequireMfaForStaffFilter>());   // Mohammed (E4): Admins/Organizers need MFA
@@ -34,6 +40,7 @@ if (args is ["bootstrap-admin", var email])
     return;
 }
 
+app.UseServerTiming();   // Uwera (F2): first, so it measures the whole request
 app.UseSecurityHeaders();   // Mohammed (E6): security headers on every response
 app.UseExceptionHandler(ApiSetup.ErrorHandler);
 
