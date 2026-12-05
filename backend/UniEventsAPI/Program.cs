@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using UniEventsAPI.Configuration;
@@ -9,10 +10,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApiContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("UniEvents")));
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<MfaService>();
+builder.Services.AddDataProtection().SetApplicationName("UniEvents");
 builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddSingleton<PosterStorage>();
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+    options.Filters.Add<RequireMfaForStaffFilter>());   // Mohammed (E4): Admins/Organizers need MFA
+builder.Services.AddSignInLimits();                     // Mohammed (E6): sign-in limits
 
 builder.AddJwtAuthentication();
 builder.Services.AddAuthorization();
@@ -29,6 +34,7 @@ if (args is ["bootstrap-admin", var email])
     return;
 }
 
+app.UseSecurityHeaders();   // Mohammed (E6): security headers on every response
 app.UseExceptionHandler(ApiSetup.ErrorHandler);
 
 if (app.Environment.IsDevelopment())
@@ -42,6 +48,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseRateLimiter();       // Mohammed (E6)
 
 // Serve uploaded posters at /posters/<file name>
 var posterStorage = app.Services.GetRequiredService<PosterStorage>();

@@ -65,10 +65,14 @@ export async function request(path, { method = "GET", body, form } = {}) {
     }
   }
 
-  if (!res.ok) {
+    if (!res.ok) {
     if (res.status === 401 && session) {
       clearSession();
       window.dispatchEvent(new Event("session-expired"));
+    }
+    // E4 (Mohammed): an Admin or Organizer without MFA is sent to the Security page.
+    if (res.status === 403 && data?.title === "mfa-setup-required") {
+      window.dispatchEvent(new Event("mfa-required"));
     }
     throw new Error(readError(data, res.status));
   }
