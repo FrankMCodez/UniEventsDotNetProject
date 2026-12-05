@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getSession, clearSession } from "./services/api";
+import { getSession, clearSession, saveSession } from "./services/api";
 import SiteHeader from "./components/SiteHeader";
 import HomePage from "./components/home/HomePage";
 import Login from "./components/Login";
@@ -28,6 +28,7 @@ export default function App() {
   const [loginNotice, setLoginNotice] = useState(null);
   const mainRef = useRef(null); // G1 (Frank)
   const firstRender = useRef(true);
+  const [mfaRequired, setMfaRequired] = useState(Boolean(getSession()?.mustEnrollMfa)); // Mohammed (E4)
 
   useEffect(() => {
     const handler = () => {
@@ -35,8 +36,17 @@ export default function App() {
       setLoginNotice({ type: "error", text: "Your session ended. Please sign in again." });
       setView("login");
     };
+    // Mohammed (E4): the API said "set up MFA first"
+    const mfaHandler = () => {
+      setMfaRequired(true);
+      setView("security");
+    };
     window.addEventListener("session-expired", handler);
-    return () => window.removeEventListener("session-expired", handler);
+    window.addEventListener("mfa-required", mfaHandler);
+    return () => {
+      window.removeEventListener("session-expired", handler);
+      window.removeEventListener("mfa-required", mfaHandler);
+    };
   }, []);
 
   function navigate(key) {
@@ -53,6 +63,22 @@ export default function App() {
   function handleLogin(newSession) {
     setSession(newSession);
     setLoginNotice(null);
+    setMfaRequired(Boolean(newSession.mustEnrollMfa));
+    navigate(newSession.mustEnrollMfa ? "security" : "home"); // Mohammed (E4): staff set up MFA first
+  }
+
+  // Mohammed (E4): MFA is now on, so staff can use their pages.
+  function handleMfaEnabled() {
+    setMfaRequired(false);
+    const updated = { ...session, mustEnrollMfa: false };
+    saveSession(updated);
+    setSession(updated);
+  }
+
+  function logout() {
+    clearSession();
+    setSession(null);
+    setMfaRequired(false);
     navigate("home");
   }
 
@@ -103,7 +129,9 @@ export default function App() {
             {current === "dashboard" && user.role === "Organizer" && <OrganizerDashboard />}
             {current === "dashboard" && user.role === "Admin" && <AdminDashboard onOpenActivity={() => navigate("activity")} />}
             {current === "activity" && <ActivityLogPage />}
-            {current === "security" && <MfaSetup onDone={() => navigate("home")} />}
+            {current === "security" && (
+              <MfaSetup required={mfaRequired} onEnabled={handleMfaEnabled} onDone={() => navigate("home")} />
+            )}
           </div>
         )}
       </main>
