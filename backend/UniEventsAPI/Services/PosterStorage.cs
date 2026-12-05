@@ -1,4 +1,4 @@
-﻿namespace UniEventsAPI.Services;
+namespace UniEventsAPI.Services;
 
 // Saves poster images as files under Uploads/posters. The database stores only the URL path.
 public class PosterStorage
@@ -9,9 +9,14 @@ public class PosterStorage
 
     public string Folder { get; }
 
-    public PosterStorage(IWebHostEnvironment environment)
+    // Frank (H1): on Azure set the app setting Posters__Folder=/home/data/posters, so uploaded posters
+    // survive new deployments (a deployment replaces everything in the app folder).
+    public PosterStorage(IWebHostEnvironment environment, IConfiguration configuration)
     {
-        Folder = Path.Combine(environment.ContentRootPath, "Uploads", "posters");
+        string? configured = configuration["Posters:Folder"];
+        Folder = string.IsNullOrWhiteSpace(configured)
+            ? Path.Combine(environment.ContentRootPath, "Uploads", "posters")
+            : configured;
         Directory.CreateDirectory(Folder);
     }
 

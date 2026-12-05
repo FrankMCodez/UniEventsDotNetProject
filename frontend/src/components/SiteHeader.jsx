@@ -1,9 +1,12 @@
 import "./SiteHeader.css";
+import ThemeToggle from "./ui/ThemeToggle";
 
 // Top bar shown on every page. items = [[key, label], ...]
 export default function SiteHeader({ user, items, current, onNavigate, onSignIn, onLogout }) {
   return (
     <header className="site-header">
+      {/* G1 (Frank): keyboard users can jump straight past the menu */}
+      <a className="skip-link" href="#main">Skip to main content</a>
       <div className="site-header-inner">
         <button type="button" className="logo-button" onClick={() => onNavigate("home")} aria-label="UniEvents home">
           <span className="logo-mark" aria-hidden="true"><i /><i /><i /><i /></span>
@@ -19,6 +22,7 @@ export default function SiteHeader({ user, items, current, onNavigate, onSignIn,
           ))}
         </nav>
         <div className="site-user">
+          <ThemeToggle />
           {user ? (
             <>
               <span className="who">{user.fullName}<small>{user.role}</small></span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSession, clearSession } from "./services/api";
 import SiteHeader from "./components/SiteHeader";
 import HomePage from "./components/home/HomePage";
@@ -12,6 +12,7 @@ import StudentDashboard from "./components/dashboard/StudentDashboard";
 import OrganizerDashboard from "./components/dashboard/OrganizerDashboard";
 import AdminDashboard from "./components/dashboard/AdminDashboard";
 import ActivityLogPage from "./components/dashboard/ActivityLogPage";
+import MfaSetup from "./components/MfaSetup";
 
 // Extra menu items per role (Home is always first). [page key, label]
 const MENU = {
@@ -25,6 +26,8 @@ export default function App() {
   const [view, setView] = useState("home"); // the home page always opens first
   const [flash, setFlash] = useState(null);
   const [loginNotice, setLoginNotice] = useState(null);
+  const mainRef = useRef(null); // G1 (Frank)
+  const firstRender = useRef(true);
 
   useEffect(() => {
     const handler = () => {
@@ -64,16 +67,25 @@ export default function App() {
   // Signed-out visitors can only see Home and Sign in.
   const current = !user && view !== "login" ? "home" : view;
 
+  // G1 (Frank): after changing page, move keyboard and screen-reader focus to the new content.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    mainRef.current?.focus({ preventScroll: true });
+  }, [current]);
+
   return (
     <>
       <SiteHeader user={user} items={items} current={current} onNavigate={navigate}
         onSignIn={() => openSignIn()} onLogout={logout} />
 
-      {current === "home" ? (
-        <HomePage key={user?.id ?? "guest"} user={user} onSignIn={openSignIn} onOpenMyEvents={() => navigate("my")} />
-      ) : (
-        <div className="app">
-          <main>
+      <main id="main" ref={mainRef} tabIndex={-1}>
+        {current === "home" ? (
+          <HomePage key={user?.id ?? "guest"} user={user} onSignIn={openSignIn} onOpenMyEvents={() => navigate("my")} />
+        ) : (
+          <div className="app">
             {current === "login" && <Login key={loginNotice?.text ?? "login"} onLogin={handleLogin} notice={loginNotice} />}
             {current === "events" && <EventFeed role={user.role} />}
             {current === "my" && <MyEvents />}
@@ -91,9 +103,10 @@ export default function App() {
             {current === "dashboard" && user.role === "Organizer" && <OrganizerDashboard />}
             {current === "dashboard" && user.role === "Admin" && <AdminDashboard onOpenActivity={() => navigate("activity")} />}
             {current === "activity" && <ActivityLogPage />}
-          </main>
-        </div>
-      )}
+            {current === "security" && <MfaSetup onDone={() => navigate("home")} />}
+          </div>
+        )}
+      </main>
     </>
   );
 }
