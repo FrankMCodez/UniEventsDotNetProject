@@ -13,6 +13,8 @@ import {
 import { getCategories } from "../services/EventService";
 import EventCard from "./EventCard";
 import Notice from "./Notice";
+import StatusBadge from "./ui/StatusBadge";
+import ActionButton from "./ui/ActionButton";
 import useConfirm from "./ui/useConfirm";
 import usePrompt from "./ui/usePrompt";
 
@@ -62,10 +64,15 @@ function PendingEvents() {
       <div className="grid">
         {items.map(({ event }) => (
           <EventCard key={event.id} event={event}>
-            <button onClick={() => handle(() => approveEvent(event.id), "Event approved.")}>Approve</button>
-            <button className="danger" onClick={() => handleReject(event)}>
+            <ActionButton
+              onClick={() => handle(() => approveEvent(event.id), "Event approved.")}
+              workingLabel="Approving..."
+            >
+              Approve
+            </ActionButton>
+            <ActionButton variant="danger" onClick={() => handleReject(event)} workingLabel="Rejecting...">
               Reject
-            </button>
+            </ActionButton>
           </EventCard>
         ))}
       </div>
@@ -103,7 +110,9 @@ function UserRow({ user, onSaved, onError }) {
           onChange={(e) => setIsActive(e.target.checked)} />
       </td>
       <td>
-        <button onClick={save} aria-label={`Save ${user.fullName}`}>Save</button>
+        <ActionButton onClick={save} workingLabel="Saving..." aria-label={`Save ${user.fullName}`}>
+          Save
+        </ActionButton>
       </td>
     </tr>
   );
@@ -226,9 +235,14 @@ function Categories() {
                 <button className="secondary" onClick={() => handleRename(c)} aria-label={`Rename ${c.name}`}>
                   Rename
                 </button>
-                <button className="danger" onClick={() => handleDelete(c)} aria-label={`Delete ${c.name}`}>
+                <ActionButton
+                  variant="danger"
+                  onClick={() => handleDelete(c)}
+                  workingLabel="Deleting..."
+                  aria-label={`Delete ${c.name}`}
+                >
                   Delete
-                </button>
+                </ActionButton>
               </td>
             </tr>
           ))}
@@ -272,7 +286,7 @@ function Report() {
           {report.events.map((e) => (
             <tr key={e.eventId}>
               <td>{e.title}</td>
-              <td>{e.status}</td>
+              <td><StatusBadge status={e.status} kind="event" /></td>
               <td>{e.registrations}</td>
               <td>{e.attended}</td>
               <td>{e.attendanceRatePercent}%</td>

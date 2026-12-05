@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace UniEventsAPI.Models;
 
@@ -66,11 +66,18 @@ public class EventRequest
 
     [Range(1, int.MaxValue)]
     public int CategoryId { get; set; }
+
+    // C1 - "Open" (first come, first served) or "Approval" (the organizer approves each request)
+    [RegularExpression("^(Open|Approval)$", ErrorMessage = "Registration mode must be Open or Approval.")]
+    public string RegistrationMode { get; set; } = RegistrationModes.Open;
 }
 
 public sealed record EventDetails(int Id, string Title, string Description, DateOnly EventDate, TimeOnly StartTime,
     string Venue, int Capacity, int CategoryId, string Category, string Organizer, string Status, int SeatsRemaining,
-    string? PosterUrl);
+    string? PosterUrl, string RegistrationMode);
+
+// Returned by POST /api/events/{id}/join: the new status and a message for the student.
+public sealed record JoinResult(string Status, string Message);
 
 public sealed record OrganizerEvent(EventDetails Event, string? RejectReason);
 public sealed record Account(int Id, string FullName, string Email, string Role, bool IsActive);

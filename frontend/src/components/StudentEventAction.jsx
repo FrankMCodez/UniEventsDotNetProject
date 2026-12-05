@@ -1,37 +1,43 @@
-import { useState } from "react";
 import { joinEvent, leaveEvent } from "../services/EventService";
-import StatusBadge from "../ui/StatusBadge";
+import StatusBadge from "./ui/StatusBadge";
+import ActionButton, { nextStudentAction } from "./ui/ActionButton";
 
+// C2-C4 (Mihigo) - shows a student's registration status badge and at most one next action on an event card.
+// registration: { status, checkedIn } or null when the student has not registered.
 export default function StudentEventAction({ event, registration, onDone }) {
-  const [busy, setBusy] = useState(false);
-  const isRegistered = registration === "Registered";
+  const status = registration?.status ?? null;
+  const checkedIn = Boolean(registration?.checkedIn);
+  const action = nextStudentAction({
+    status,
+    registrationMode: event.registrationMode,
+    seatsRemaining: event.seatsRemaining,
+    checkedIn,
+  });
 
-  async function handleAction() {
-    setBusy(true);
+  async function run() {
     try {
-      if (isRegistered) {
-        await leaveEvent(event.id);
-        onDone({ type: "ok", text: `You left "${event.title}".` });
+      if (["join", "request", "join-waitlist"].includes(action)) {
+        const result = await joinEvent(event.id);
+        onDone?.({ type: "ok", text: result?.message ?? "Done." });
       } else {
-        await joinEvent(event.id);
-        onDone({ type: "ok", text: `You're registered for "${event.title}".` });
+        await leaveEvent(event.id);
+        const text =
+          action === "leave"
+            ? "You left the event."
+            : action === "cancel-request"
+              ? "Your request was cancelled."
+              : "You left the waitlist.";
+        onDone?.({ type: "ok", text });
       }
     } catch (err) {
-      onDone({
-        type: "error",
-        text: err instanceof Error ? err.message : "The event action failed.",
-      });
-    } finally {
-      setBusy(false);
+      onDone?.({ type: "error", text: err.message });
     }
   }
 
   return (
-    <>
-      <StatusBadge status={isRegistered ? "Registered" : "Not registered"} kind="registration" />
-      <button className={isRegistered ? "danger" : ""} disabled={busy} onClick={handleAction}>
-        {busy ? "Please wait…" : isRegistered ? "Leave" : "Join"}
-      </button>
-    </>
+    <div className="student-action">
+      {checkedIn ? <StatusBadge status="Attended" /> : status && <StatusBadge status={status} />}
+      {action && <ActionButton action={action} onClick={run} />}
+    </div>
   );
 }

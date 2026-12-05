@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using UniEventsAPI.Data;
 using UniEventsAPI.Models;
@@ -72,7 +72,7 @@ public class EventService
             CheckOwner(item, organizerId);
             if (item.Status == "Cancelled" || HasStarted(item))
                 throw new ApiError(400, "This event can no longer be edited.");
-            if (request.Capacity < await CountRegistrations(id, ct))
+            if (request.Capacity < await CountSeatsTaken(id, ct))
                 throw new ApiError(400, "Capacity cannot be below the current registration count.");
 
             ApplyDetails(item, request);
@@ -143,9 +143,9 @@ public class EventService
             item.Id,
             item.Title,
             item.Status,
-            Registrations = item.Registrations.Count(registration => registration.Status == "Registered"),
+            Registrations = item.Registrations.Count(registration => registration.Status == RegistrationStatus.Confirmed),
             Attended = item.Registrations.Count(registration =>
-                registration.Status == "Registered" && registration.CheckInTime.HasValue)
+                registration.Status == RegistrationStatus.Confirmed && registration.CheckInTime.HasValue)
         }).ToListAsync(ct);
 
         return counts.Select(row => new EventReport(row.Id, row.Title, row.Status, row.Registrations, row.Attended,
@@ -193,9 +193,10 @@ public class EventService
     internal async Task<Event> FindEvent(int id, CancellationToken ct)
         => await _context.Events.FindAsync([id], ct) ?? throw new ApiError(404, "Event was not found.");
 
-    internal Task<int> CountRegistrations(int eventId, CancellationToken ct)
-        => _context.Registrations.CountAsync(registration =>
-            registration.EventId == eventId && registration.Status == "Registered", ct);
+    // Seats in use: Confirmed and Pending registrations each hold one seat (C2).
+    internal Task<int> CountSeatsTaken(int eventId, CancellationToken ct)
+        => _context.Registrations.CountAsync(registration => registration.EventId == eventId &&
+            (registration.Status == RegistrationStatus.Confirmed || registration.Status == RegistrationStatus.Pending), ct);
 
     internal static void CheckOwner(Event item, int organizerId)
     {
@@ -216,6 +217,7 @@ public class EventService
         item.Venue = request.Venue.Trim();
         item.Capacity = request.Capacity;
         item.CategoryId = request.CategoryId;
+        item.RegistrationMode = request.RegistrationMode;
 
         if (HasStarted(item))
             throw new ApiError(400, "The event must start in the future.");
@@ -226,7 +228,9 @@ public class EventService
             .Select(item => new OrganizerEvent(
                 new EventDetails(item.Id, item.Title, item.Description, item.EventDate, item.StartTime, item.Venue,
                     item.Capacity, item.CategoryId, item.Category.Name, item.Organizer.FullName, item.Status,
-                    item.Capacity - item.Registrations.Count(registration => registration.Status == "Registered"), item.PosterPath),
+                    item.Capacity - item.Registrations.Count(registration =>
+                        registration.Status == RegistrationStatus.Confirmed || registration.Status == RegistrationStatus.Pending),
+                    item.PosterPath, item.RegistrationMode),
                 item.RejectReason));
 }
 
