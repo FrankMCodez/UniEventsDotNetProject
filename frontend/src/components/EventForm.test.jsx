@@ -16,12 +16,12 @@ const CATEGORIES = [
 ];
 
 function fillCreateForm(container) {
-  fireEvent.change(screen.getByPlaceholderText("Title"), { target: { value: "Tech Seminar" } });
-  fireEvent.change(screen.getByPlaceholderText("Description"), { target: { value: "Talk on APIs" } });
+  fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Tech Seminar" } });
+  fireEvent.change(screen.getByLabelText(/^Description/), { target: { value: "Talk on APIs" } });
   fireEvent.change(container.querySelector('input[type="date"]'), { target: { value: "2027-05-10" } });
   fireEvent.change(container.querySelector('input[type="time"]'), { target: { value: "14:00" } });
-  fireEvent.change(screen.getByPlaceholderText("Venue"), { target: { value: "Main Hall" } });
-  fireEvent.change(screen.getByPlaceholderText("Capacity"), { target: { value: "40" } });
+  fireEvent.change(screen.getByLabelText(/^Venue/), { target: { value: "Main Hall" } });
+  fireEvent.change(screen.getByLabelText(/^Capacity/), { target: { value: "40" } });
   const selects = container.querySelectorAll("select");
   fireEvent.change(selects[0], { target: { value: "1" } });
 }
