@@ -3,20 +3,38 @@
 // which forwards them to the Web API (see vite.config.js).
 export const API_URL = "";
 
+// E3 (Mohammed): the session lives in sessionStorage, so it ends when the browser is closed.
+const SESSION_KEY = "session";
+try {
+  localStorage.removeItem(SESSION_KEY); // remove sessions saved by older versions
+} catch {
+  // storage blocked
+}
+
 export function getSession() {
   try {
-    return JSON.parse(localStorage.getItem("session"));
+    return JSON.parse(sessionStorage.getItem(SESSION_KEY));
   } catch {
     return null;
   }
 }
 
 export function saveSession(session) {
-  localStorage.setItem("session", JSON.stringify(session));
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }
 
 export function clearSession() {
-  localStorage.removeItem("session");
+  sessionStorage.removeItem(SESSION_KEY);
+}
+
+// E3: when the 1-hour sign-in token runs out (milliseconds since 1970), or null.
+export function tokenExpiresAt(token) {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof payload.exp === "number" ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
 }
 
 function readError(data, status) {
@@ -65,7 +83,7 @@ export async function request(path, { method = "GET", body, form } = {}) {
     }
   }
 
-    if (!res.ok) {
+  if (!res.ok) {
     if (res.status === 401 && session) {
       clearSession();
       window.dispatchEvent(new Event("session-expired"));
