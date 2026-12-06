@@ -15,6 +15,7 @@ builder.Services.AddDbContext<ApiContext>((services, options) =>
         .AddInterceptors(services.GetRequiredService<DbTimingInterceptor>()));
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<MfaService>();
+builder.Services.AddScoped<OrganizerRequestService>();   // Mohammed (B3)
 builder.Services.AddDataProtection().SetApplicationName("UniEvents");
 builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<RegistrationService>();

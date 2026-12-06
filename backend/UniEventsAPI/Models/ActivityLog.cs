@@ -32,4 +32,6 @@ public static class ActivityActions
     public const string CheckedIn = "CheckedIn";
     public const string UserUpdated = "UserUpdated";
     public const string OrganizerRequested = "OrganizerRequested";
+    public const string OrganizerApproved = "OrganizerApproved";   // Mohammed (B3)
+    public const string OrganizerRejected = "OrganizerRejected";   // Mohammed (B3)
 }

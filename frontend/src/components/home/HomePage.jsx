@@ -20,7 +20,7 @@ export default function HomePage({ user, onSignIn, onOpenMyEvents }) {
   const [message, setMessage] = useState(null);
 
   useEffect(() => {
-    getCategories().then((list) => setCategories(list ?? [])).catch(() => {});
+    getCategories().then((list) => setCategories(list ?? [])).catch(() => { });
     load(EMPTY_FILTERS, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -67,7 +67,7 @@ export default function HomePage({ user, onSignIn, onOpenMyEvents }) {
 
   async function handleJoin(event) {
     if (!user) {
-      onSignIn(`Sign in with your AUCA student account to join "${event.title}".`);
+      onSignIn(`Sign in with your AUCA student account to join "${event.title}".`, event);
       return;
     }
     try {

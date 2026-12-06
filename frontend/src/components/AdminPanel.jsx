@@ -17,6 +17,7 @@ import StatusBadge from "./ui/StatusBadge";
 import ActionButton from "./ui/ActionButton";
 import useConfirm from "./ui/useConfirm";
 import usePrompt from "./ui/usePrompt";
+import OrganizerRequestsPanel from "./OrganizerRequestsPanel";
 
 function PendingEvents() {
   const [items, setItems] = useState([]);
@@ -301,6 +302,7 @@ function Report() {
 const TABS = [
   ["pending", "Pending events", PendingEvents],
   ["users", "Users", Users],
+  ["organizers", "Organizer requests", OrganizerRequestsPanel], // B3 (Mohammed)
   ["categories", "Categories", Categories],
   ["report", "Report", Report],
 ];
