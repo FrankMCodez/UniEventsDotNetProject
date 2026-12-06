@@ -68,6 +68,7 @@ public class EventRequest
     public int CategoryId { get; set; }
 
     // C1 - "Open" (first come, first served) or "Approval" (the organizer approves each request)
+    [Required]
     [RegularExpression("^(Open|Approval)$", ErrorMessage = "Registration mode must be Open or Approval.")]
     public string RegistrationMode { get; set; } = RegistrationModes.Open;
 }

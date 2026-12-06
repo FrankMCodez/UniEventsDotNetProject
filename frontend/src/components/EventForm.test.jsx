@@ -202,4 +202,86 @@ describe("EventForm (Mihigo - C1 registrationMode)", () => {
     });
     expect(onDone).toHaveBeenCalledWith("Event updated and sent for approval.");
   });
+
+  it("uploads the poster after creating an event and does not call uploadPoster when no poster is chosen", async () => {
+    const onDone = vi.fn();
+    const { container, unmount } = render(<EventForm onDone={onDone} />);
+    await screen.findByRole("option", { name: "Academic" });
+
+    fillCreateForm(container);
+    fireEvent.click(screen.getByRole("button", { name: "Create event" }));
+
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+    expect(EventService.uploadPoster).not.toHaveBeenCalled();
+
+    unmount();
+    vi.clearAllMocks();
+    vi.mocked(EventService.getCategories).mockResolvedValue(CATEGORIES);
+    vi.mocked(EventService.createEvent).mockResolvedValue({ id: 22 });
+    vi.mocked(EventService.uploadPoster).mockResolvedValue({ posterUrl: "/posters/ok.png" });
+
+    const onDoneWithPoster = vi.fn();
+    const view2 = render(<EventForm onDone={onDoneWithPoster} />);
+    await screen.findByRole("option", { name: "Academic" });
+
+    fillCreateForm(view2.container);
+    const file = new File(["img"], "banner.png", { type: "image/png" });
+    fireEvent.change(screen.getByLabelText(/^Poster/), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole("button", { name: "Create event" }));
+
+    await waitFor(() => expect(onDoneWithPoster).toHaveBeenCalledTimes(1));
+    expect(EventService.createEvent).toHaveBeenCalledTimes(1);
+    expect(EventService.uploadPoster).toHaveBeenCalledWith(22, file);
+  });
+
+  it("does not create a duplicate event when poster upload fails and reuses the saved ID on retry without calling updateEvent", async () => {
+    vi.mocked(EventService.createEvent).mockResolvedValue({ id: 9 });
+    vi.mocked(EventService.uploadPoster)
+      .mockRejectedValueOnce(new Error("Poster is too big."))
+      .mockResolvedValueOnce({ posterUrl: "/posters/fixed.png" });
+    const onDone = vi.fn();
+
+    const { container } = render(<EventForm onDone={onDone} />);
+    await screen.findByRole("option", { name: "Academic" });
+
+    fillCreateForm(container);
+    const badFile = new File(["bad"], "huge.png", { type: "image/png" });
+    fireEvent.change(screen.getByLabelText(/^Poster/), { target: { files: [badFile] } });
+    fireEvent.click(screen.getByRole("button", { name: "Create event" }));
+
+    expect(
+      await screen.findByText(/The event was saved, but the poster could not be uploaded: Poster is too big\./)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Your event has already been created \(ID #9\)\. Event details are locked, and only its poster can be retried from this screen\./)
+    ).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(EventService.createEvent).toHaveBeenCalledTimes(1);
+    expect(EventService.updateEvent).not.toHaveBeenCalled();
+
+    expect(screen.getByLabelText(/^Title/)).toBeDisabled();
+    expect(screen.getByLabelText(/^Description/)).toBeDisabled();
+    expect(container.querySelector('input[type="date"]')).toBeDisabled();
+    expect(container.querySelector('input[type="time"]')).toBeDisabled();
+    expect(screen.getByLabelText(/^Venue/)).toBeDisabled();
+    expect(screen.getByLabelText(/^Capacity/)).toBeDisabled();
+    expect(container.querySelectorAll("select")[0]).toBeDisabled();
+    expect(screen.getByLabelText(/registration mode/i)).toBeDisabled();
+
+    const posterInput = screen.getByLabelText(/^Poster/);
+    expect(posterInput).not.toBeDisabled();
+
+    const retryButton = screen.getByRole("button", { name: "Retry poster upload" });
+    expect(retryButton).not.toBeDisabled();
+    const goodFile = new File(["ok"], "poster.png", { type: "image/png" });
+    fireEvent.change(posterInput, { target: { files: [goodFile] } });
+    fireEvent.click(retryButton);
+
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+    expect(onDone).toHaveBeenCalledWith("Event created and sent for approval.");
+    expect(EventService.createEvent).toHaveBeenCalledTimes(1);
+    expect(EventService.updateEvent).not.toHaveBeenCalled();
+    expect(EventService.uploadPoster).toHaveBeenNthCalledWith(1, 9, badFile);
+    expect(EventService.uploadPoster).toHaveBeenNthCalledWith(2, 9, goodFile);
+  });
 });
