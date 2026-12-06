@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getSession, clearSession, saveSession } from "./services/api";
+import { getSession, clearSession, saveSession, tokenExpiresAt } from "./services/api";
 import SiteHeader from "./components/SiteHeader";
 import HomePage from "./components/home/HomePage";
 import Login from "./components/Login";
@@ -13,6 +13,8 @@ import OrganizerDashboard from "./components/dashboard/OrganizerDashboard";
 import AdminDashboard from "./components/dashboard/AdminDashboard";
 import ActivityLogPage from "./components/dashboard/ActivityLogPage";
 import MfaSetup from "./components/MfaSetup";
+import IdleWarning from "./components/IdleWarning";
+import useIdleTimeout from "./hooks/useIdleTimeout";
 
 // Extra menu items per role (Home is always first). [page key, label]
 const MENU = {
@@ -60,6 +62,15 @@ export default function App() {
     navigate("login");
   }
 
+  // E3 (Mohammed): sign out and explain why.
+  function expire(text) {
+    clearSession();
+    setSession(null);
+    setMfaRequired(false);
+    setLoginNotice({ type: "error", text });
+    navigate("login");
+  }
+
   function handleLogin(newSession) {
     setSession(newSession);
     setLoginNotice(null);
@@ -92,6 +103,24 @@ export default function App() {
   const items = [["home", "Home"], ...(user ? MENU[user.role] ?? MENU.Student : [])];
   // Signed-out visitors can only see Home and Sign in.
   const current = !user && view !== "login" ? "home" : view;
+
+  // E3 (Mohammed): sign out after 15 minutes without activity (warning after 13).
+  const idle = useIdleTimeout({
+    enabled: Boolean(user),
+    onTimeout: () => expire("You were signed out after 15 minutes without activity."),
+  });
+
+  // E3 (Mohammed): sign out when the 1-hour token runs out.
+  useEffect(() => {
+    const expiresAt = session?.token ? tokenExpiresAt(session.token) : null;
+    if (!expiresAt) return undefined;
+    const timer = setTimeout(
+      () => expire("Your session ended after 1 hour. Please sign in again."),
+      Math.max(0, expiresAt - Date.now()),
+    );
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.token]);
 
   // G1 (Frank): after changing page, move keyboard and screen-reader focus to the new content.
   useEffect(() => {
@@ -135,6 +164,7 @@ export default function App() {
           </div>
         )}
       </main>
+      <IdleWarning open={idle.warning} secondsLeft={idle.secondsLeft} onStay={idle.stayActive} onSignOut={logout} />
     </>
   );
 }
