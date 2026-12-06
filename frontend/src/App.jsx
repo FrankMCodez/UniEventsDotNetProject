@@ -13,12 +13,13 @@ import OrganizerDashboard from "./components/dashboard/OrganizerDashboard";
 import AdminDashboard from "./components/dashboard/AdminDashboard";
 import ActivityLogPage from "./components/dashboard/ActivityLogPage";
 import MfaSetup from "./components/MfaSetup";
+import BecomeOrganizer from "./components/BecomeOrganizer";
 import IdleWarning from "./components/IdleWarning";
 import useIdleTimeout from "./hooks/useIdleTimeout";
 
 // Extra menu items per role (Home is always first). [page key, label]
 const MENU = {
-  Student: [["dashboard", "Dashboard"], ["events", "Events"], ["my", "My Events"], ["security", "Security"]],
+  Student: [["dashboard", "Dashboard"], ["events", "Events"], ["my", "My Events"], ["organizer", "Become an organizer"], ["security", "Security"]],
   Organizer: [["dashboard", "Dashboard"], ["events", "Browse Events"], ["organized", "My Events"], ["create", "Create Event"], ["security", "Security"]],
   Admin: [["dashboard", "Dashboard"], ["admin", "Admin"], ["activity", "Activity log"], ["security", "Security"]],
 };
@@ -158,6 +159,7 @@ export default function App() {
             {current === "dashboard" && user.role === "Organizer" && <OrganizerDashboard />}
             {current === "dashboard" && user.role === "Admin" && <AdminDashboard onOpenActivity={() => navigate("activity")} />}
             {current === "activity" && <ActivityLogPage />}
+            {current === "organizer" && <BecomeOrganizer />}
             {current === "security" && (
               <MfaSetup required={mfaRequired} onEnabled={handleMfaEnabled} onDone={() => navigate("home")} />
             )}

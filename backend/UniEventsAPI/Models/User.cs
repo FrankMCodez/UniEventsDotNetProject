@@ -14,4 +14,5 @@ public class User
     public long? LastTotpStep { get; set; }
     public string? OrganizerRequestStatus { get; set; }
     public DateTimeOffset? OrganizerRequestedAt { get; set; }
+    public string? OrganizerRequestReason { get; set; }
 }
