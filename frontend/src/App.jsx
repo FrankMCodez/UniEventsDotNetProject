@@ -22,9 +22,10 @@ import { joinEvent } from "./services/EventService";
 
 // Extra menu items per role (Home is always first). [page key, label]
 const MENU = {
-  Student: [["dashboard", "Dashboard"], ["events", "Events"], ["my", "My Events"], ["organizer", "Become an organizer"], ["security", "Security"]],
-  Organizer: [["dashboard", "Dashboard"], ["events", "Browse Events"], ["organized", "My Events"], ["create", "Create Event"], ["security", "Security"]],
-  Admin: [["dashboard", "Dashboard"], ["admin", "Admin"], ["activity", "Activity log"], ["security", "Security"]],
+// Frank: "Security" and "Become an organizer" moved into the account menu (avatar, top right).
+  Student: [["dashboard", "Dashboard"], ["events", "Events"], ["my", "My Events"]],
+  Organizer: [["dashboard", "Dashboard"], ["events", "Browse Events"], ["organized", "My Events"], ["create", "Create Event"]],
+  Admin: [["dashboard", "Dashboard"], ["admin", "Admin"], ["activity", "Activity log"]],
 };
 
 const GUEST_MENU = [["events", "Events"]]; // B2 (Mohammed): visitors can browse events
@@ -131,12 +132,6 @@ export default function App() {
     navigate("home");
   }
 
-  function logout() {
-    clearSession();
-    setSession(null);
-    navigate("home");
-  }
-
   const user = session?.user ?? null;
   const items = [["home", "Home"], ...(user ? MENU[user.role] ?? MENU.Student : GUEST_MENU)];
   // Visitors can see Home, Events and the sign-in page.
@@ -179,7 +174,7 @@ export default function App() {
         {current === "home" ? (
           <HomePage key={user?.id ?? "guest"} user={user} onSignIn={openSignIn} onOpenMyEvents={() => navigate("my")} />
         ) : (
-          <div className="app">
+          <div className={current === "dashboard" ? "app app-wide" : "app"}>
             {current === "login" && <Login key={loginNotice?.text ?? "login"} onLogin={handleLogin} notice={loginNotice} />}
             {current === "events" && <EventFeed key={user?.id ?? "guest"} role={user?.role} onSignIn={openSignIn} />}
             {current === "my" && <MyEvents />}
@@ -193,9 +188,9 @@ export default function App() {
               />
             )}
             {current === "admin" && <AdminPanel />}
-            {current === "dashboard" && user.role === "Student" && <StudentDashboard onOpenMyEvents={() => navigate("my")} />}
-            {current === "dashboard" && user.role === "Organizer" && <OrganizerDashboard />}
-            {current === "dashboard" && user.role === "Admin" && <AdminDashboard onOpenActivity={() => navigate("activity")} />}
+            {current === "dashboard" && user.role === "Student" && <StudentDashboard user={user} onNavigate={navigate} />}
+            {current === "dashboard" && user.role === "Organizer" && <OrganizerDashboard user={user} onNavigate={navigate} />}
+            {current === "dashboard" && user.role === "Admin" && <AdminDashboard user={user} onNavigate={navigate} />}
             {current === "activity" && <ActivityLogPage />}
             {current === "organizer" && <BecomeOrganizer />}
             {current === "security" && (

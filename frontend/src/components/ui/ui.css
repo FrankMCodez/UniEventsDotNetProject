@@ -25,10 +25,34 @@
 .dialog-danger .dialog-title { color: var(--danger-fg); }
 
 /* Theme toggle (sits in the dark top bar in both themes) */
-.theme-toggle {
-  display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #e8ecf8;
-  border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 14px;
+/* G2 - dark/light switch: the thumb moves on the same frame as the click */
+.theme-switch {
+  display: inline-flex; align-items: center; gap: 10px; background: transparent; color: inherit; border: 0;
+  padding: 4px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; -webkit-tap-highlight-color: transparent;
 }
-.theme-toggle:hover { background: rgba(255, 255, 255, 0.1); }
-.theme-toggle:focus-visible { outline: 2px solid #f5b836; outline-offset: 2px; }
-@media (max-width: 720px) { .theme-toggle-text { display: none; } }
+.theme-switch-track {
+  position: relative; width: 52px; height: 28px; border-radius: 999px; flex: none;
+  background: #c9d6f2; border: 1px solid rgba(11, 21, 51, .15); transition: background-color .2s ease;
+}
+.theme-switch.is-dark .theme-switch-track { background: #24387a; border-color: rgba(255, 255, 255, .18); }
+.theme-switch-thumb {
+  position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; background: #ffffff; color: #b7791f; box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  transition: transform .18s cubic-bezier(.3, .7, .4, 1), background-color .18s ease, color .18s ease;
+}
+.theme-switch.is-dark .theme-switch-thumb { transform: translateX(24px); background: #0b1533; color: #f5b836; }
+.theme-switch:hover .theme-switch-track { filter: brightness(1.08); }
+.theme-switch:active .theme-switch-thumb { width: 26px; }
+.theme-switch.is-dark:active .theme-switch-thumb { transform: translateX(20px); }
+.theme-switch:focus-visible { outline: 2px solid var(--focus, #f5b836); outline-offset: 2px; }
+.theme-switch-text { white-space: nowrap; }
+
+/* the whole page fades between themes for a quarter second, only while switching */
+html.theme-fading, html.theme-fading *, html.theme-fading *::before, html.theme-fading *::after {
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch-thumb, .theme-switch-track { transition: none; }
+  html.theme-fading, html.theme-fading * { transition: none !important; }
+}
+.theme-switch:hover:not(:disabled) { background: transparent; }

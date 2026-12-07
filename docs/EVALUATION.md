@@ -79,16 +79,16 @@ The following changes are on main:
 3. In the VS Code terminal, from the UniEvents folder, run `.\tools\measure-performance.ps1 -Label after`.
 4. Paste the table it prints (also saved as `docs/performance-after.md`) below.
 
-**Results** (laptop, SQL Server Express, 10 runs per request)
+**Results** (laptop, SQL Server Express, 10 runs per request, 7 Dec 2026)
 
-Request                            Total ms (avg) Server ms Database ms Size KB Compressed KB
--------                            -------------- --------- ----------- ------- -------------
-GET /api/events?page=1&pageSize=12              0         0           0     1.5             0
-GET /api/events?page=1&pageSize=50              0         0           0     1.5             0
-GET /api/categories                             0         0           0     0.1             0
-GET /openapi/v1.json                            0         0           0    68.4             0
+| Request | Total ms (avg) | Server ms | Database ms | Size KB |
+|---|---|---|---|---|
+| GET /api/events?page=1&pageSize=12 | 72 | 38.2 | 30.3 | 1.5 |
+| GET /api/events?page=1&pageSize=50 | 88.5 | 57 | 29.8 | 1.5 |
+| GET /api/categories | 49 | 23.6 | 7.1 | 0.1 |
+| GET /openapi/v1.json | 77.2 | 46.6 | 0 | 68.4 |
 
-Target: every request under 200 ms on a laptop. Conclusion: _(one sentence once measured)_
+Target: every request under 200 ms on a laptop. Conclusion: every request answered in under 90 ms on average, well inside the target; the event feed spends about 30 ms in the database, and asking for 50 events instead of 12 adds only about 16 ms.
 
 ---
 
@@ -167,7 +167,7 @@ Above 68 is above average, and above 80 is excellent.
 |---|---|---|
 | Fast on a phone | Lighthouse mobile performance 100; LCP 0.8 s | Yes |
 | Accessible | Lighthouse accessibility 100 in both themes; keyboard check | Yes |
-| API responds quickly | Section 2 table | _(after measuring)_ |
+| API responds quickly | Section 2: all requests under 90 ms on average | Yes |
 | Easy to use for students | SUS average and task success, section 3 | _(after survey)_ |
 
 Limitations:
