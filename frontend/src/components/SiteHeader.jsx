@@ -8,7 +8,7 @@ export default function SiteHeader({ user, items, current, onNavigate, onSignIn,
       {/* G1 (Frank): keyboard users can jump straight past the menu */}
       <a className="skip-link" href="#main">Skip to main content</a>
       <div className="site-header-inner">
-        <button type="button" className="logo-button" onClick={() => onNavigate("home")} aria-label="UniEvents home">
+        <button type="button" className="logo-button" onClick={() => onNavigate("home")} aria-label="UniEvents AUCA - home">
           <span className="logo-mark" aria-hidden="true"><i /><i /><i /><i /></span>
           <span className="logo">Uni<span>Events</span></span>
           <span className="logo-tag">AUCA</span>
