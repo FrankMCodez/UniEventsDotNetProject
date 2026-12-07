@@ -1,10 +1,28 @@
-﻿@host = https://localhost:7244
+# UniEvents API — Complete HTTP Test Collection (I2, Mihigo)
+# Suggested test order:
+# 1. Auth: Register / Sign in for Student, Organizer, and Admin; paste tokens below.
+#    (Admins & Organizers must enable MFA via /api/auth/mfa/setup + /enable and complete /api/auth/login/mfa.)
+# 2. Categories: list categories (anyone), or create/update/delete as Admin.
+# 3. Events (Organizer): Create event -> Upload poster (optional) -> Admin approves it.
+# 4. Events (Public & Student): Browse feed -> View details -> Join -> My Events / My Statuses -> Leave.
+# 5. Events (Organizer): View Join Requests -> Approve/Reject -> View Attendees -> Check-in -> Cancel.
+# 6. Admin & Dashboards: Users, Pending events, Approve/Reject, Reports, Activity Log, Role Dashboards.
+# Note: Only actual implemented endpoints in AuthController, CategoriesController, EventsController,
+#       AdminController, and DashboardController are included.
+
+@host = https://localhost:7244
 @studentToken = paste-student-token
 @organizerToken = paste-organizer-token
 @adminToken = paste-admin-token
 @eventId = 1
+@userId = 2
+@categoryId = 1
 
-### Register as a student
+###############################################################################
+# 1. Auth and MFA (AuthController)
+###############################################################################
+
+### Register a student account (rate-limited: 5 requests/minute)
 POST {{host}}/api/auth/register
 Content-Type: application/json
 
@@ -14,7 +32,7 @@ Content-Type: application/json
   "password": "Example-only-123"
 }
 
-### Sign in
+### Sign in -> { token, user, mfaRequired, mfaToken, mustEnrollMfa }
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
@@ -23,43 +41,244 @@ Content-Type: application/json
   "password": "Example-only-123"
 }
 
-### Browse categories
+### Complete two-step MFA sign-in with 6-digit TOTP or recovery code
+POST {{host}}/api/auth/login/mfa
+Content-Type: application/json
+
+{
+  "mfaToken": "paste-mfaToken-from-login",
+  "code": "123456"
+}
+
+### Check current user's MFA status -> { enabled, canDisable }
+GET {{host}}/api/auth/mfa
+Authorization: Bearer {{studentToken}}
+
+### Begin MFA setup -> { otpAuthUri, secret }
+POST {{host}}/api/auth/mfa/setup
+Authorization: Bearer {{studentToken}}
+
+### Enable MFA with first TOTP code -> { recoveryCodes }
+POST {{host}}/api/auth/mfa/enable
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "code": "123456"
+}
+
+### Disable MFA (Students only; Staff cannot disable MFA)
+POST {{host}}/api/auth/mfa/disable
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "code": "123456"
+}
+
+###############################################################################
+# 2. Categories (CategoriesController)
+###############################################################################
+
+### List all categories (no sign-in required)
 GET {{host}}/api/categories
 
-### Browse and search upcoming events
-GET {{host}}/api/events?keyword=career
+### Admin: add a category
+POST {{host}}/api/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
 
-### Create a pending event
+{
+  "name": "Culture"
+}
+
+### Admin: rename a category
+PUT {{host}}/api/categories/{{categoryId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Academic Talks"
+}
+
+### Admin: delete an unused category (returns 409 if events reference it)
+DELETE {{host}}/api/categories/{{categoryId}}
+Authorization: Bearer {{adminToken}}
+
+###############################################################################
+# 3. Events — Public Browsing & Details (EventsController)
+###############################################################################
+
+### List approved upcoming events (paged) -> { items, total, page, pageSize, totalPages }
+GET {{host}}/api/events?page=1&pageSize=12
+
+### Search and filter approved upcoming events
+GET {{host}}/api/events?keyword=career&categoryId={{categoryId}}&page=1&pageSize=12
+
+### Get details for one approved event
+GET {{host}}/api/events/{{eventId}}
+
+### Refused (400): pageSize above maximum (50)
+GET {{host}}/api/events?pageSize=500
+
+###############################################################################
+# 4. Events — Student Joining & Statuses (EventsController)
+###############################################################################
+
+### Join event -> { status: "Confirmed" | "Pending" | "Waitlisted", message }
+POST {{host}}/api/events/{{eventId}}/join
+Authorization: Bearer {{studentToken}}
+
+### Leave event, cancel pending request, or leave waitlist (promotes next waitlisted student)
+POST {{host}}/api/events/{{eventId}}/leave
+Authorization: Bearer {{studentToken}}
+
+### List events the signed-in student is registered/waitlisted for
+GET {{host}}/api/events/my-events
+Authorization: Bearer {{studentToken}}
+
+### List the signed-in student's status per event -> [{ eventId, status, checkedIn }]
+GET {{host}}/api/events/my-statuses
+Authorization: Bearer {{studentToken}}
+
+### Refused (403): student calling an organizer-only endpoint
+GET {{host}}/api/events/organized
+Authorization: Bearer {{studentToken}}
+
+###############################################################################
+# 5. Events — Organizer Management, Requests & Check-in (EventsController)
+###############################################################################
+
+### Create a new event (RegistrationMode: "Open" or "Approval"; starts Pending)
 POST {{host}}/api/events
 Authorization: Bearer {{organizerToken}}
 Content-Type: application/json
 
 {
-  "title": "Career Workshop",
-  "description": "Bring your CV for feedback.",
-  "eventDate": "2027-12-01",
-  "startTime": "14:30:00",
-  "venue": "AUCA main campus",
-  "capacity": 25,
-  "categoryId": 5
+  "title": "Career Fair 2027",
+  "description": "Meet employers and learn about internships.",
+  "eventDate": "2027-12-12",
+  "startTime": "09:00:00",
+  "venue": "Main Auditorium",
+  "capacity": 120,
+  "categoryId": 5,
+  "registrationMode": "Open"
 }
 
-### Approve the event
-POST {{host}}/api/admin/events/{{eventId}}/approve
-Authorization: Bearer {{adminToken}}
+### Update an owned event (resets status to Pending for admin re-approval)
+PUT {{host}}/api/events/{{eventId}}
+Authorization: Bearer {{organizerToken}}
+Content-Type: application/json
 
-### Join
-POST {{host}}/api/events/{{eventId}}/join
-Authorization: Bearer {{studentToken}}
+{
+  "title": "Career Fair 2027 (Updated)",
+  "description": "Meet employers and learn about internships.",
+  "eventDate": "2027-12-12",
+  "startTime": "10:00:00",
+  "venue": "Main Auditorium",
+  "capacity": 150,
+  "categoryId": 5,
+  "registrationMode": "Approval"
+}
 
-### My Events
-GET {{host}}/api/events/my-events
-Authorization: Bearer {{studentToken}}
+### List events created by the signed-in organizer (includes rejectReason if rejected)
+GET {{host}}/api/events/organized
+Authorization: Bearer {{organizerToken}}
 
-### Attendees
+### Upload a poster image (multipart form field name must be "poster"; JPG, PNG, or WebP, max 2 MB)
+POST {{host}}/api/events/{{eventId}}/poster
+Authorization: Bearer {{organizerToken}}
+Content-Type: multipart/form-data; boundary=UniEventsBoundary
+
+--UniEventsBoundary
+Content-Disposition: form-data; name="poster"; filename="poster.png"
+Content-Type: image/png
+
+< ./poster.png
+--UniEventsBoundary--
+
+### List Pending and Waitlisted join requests for an owned event (Pending first)
+GET {{host}}/api/events/{{eventId}}/requests
+Authorization: Bearer {{organizerToken}}
+
+### Approve a Pending join request (status becomes Confirmed)
+POST {{host}}/api/events/{{eventId}}/requests/{{userId}}/approve
+Authorization: Bearer {{organizerToken}}
+
+### Reject a Pending join request (promotes oldest Waitlisted student if applicable)
+POST {{host}}/api/events/{{eventId}}/requests/{{userId}}/reject
+Authorization: Bearer {{organizerToken}}
+
+### List Confirmed attendees and check-in times -> { count, attendees }
 GET {{host}}/api/events/{{eventId}}/attendees
 Authorization: Bearer {{organizerToken}}
 
-### Reports
+### Check in a Confirmed attendee at the event
+POST {{host}}/api/events/{{eventId}}/attendees/{{userId}}/check-in
+Authorization: Bearer {{organizerToken}}
+
+### Cancel an owned event
+POST {{host}}/api/events/{{eventId}}/cancel
+Authorization: Bearer {{organizerToken}}
+
+###############################################################################
+# 6. Admin Operations & Activity Log (AdminController)
+###############################################################################
+
+### List all user accounts
+GET {{host}}/api/admin/users
+Authorization: Bearer {{adminToken}}
+
+### Update a user's role or active status
+PUT {{host}}/api/admin/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "Organizer",
+  "isActive": true
+}
+
+### List events waiting for admin approval
+GET {{host}}/api/admin/events/pending
+Authorization: Bearer {{adminToken}}
+
+### Approve a pending event
+POST {{host}}/api/admin/events/{{eventId}}/approve
+Authorization: Bearer {{adminToken}}
+
+### Reject a pending event with a reason
+POST {{host}}/api/admin/events/{{eventId}}/reject
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "reason": "The venue is not available on that day."
+}
+
+### View attendance report across all events
 GET {{host}}/api/admin/reports
+Authorization: Bearer {{adminToken}}
+
+### View paged activity log (optional action filter)
+GET {{host}}/api/admin/activity?page=1&pageSize=20&action=SignInFailed
+Authorization: Bearer {{adminToken}}
+
+### Refused (401): missing Authorization header on protected endpoint
+GET {{host}}/api/admin/users
+
+###############################################################################
+# 7. Role Dashboards (DashboardController)
+###############################################################################
+
+### Student dashboard summary
+GET {{host}}/api/dashboard/student
+Authorization: Bearer {{studentToken}}
+
+### Organizer dashboard summary
+GET {{host}}/api/dashboard/organizer
+Authorization: Bearer {{organizerToken}}
+
+### Admin dashboard summary
+GET {{host}}/api/dashboard/admin
 Authorization: Bearer {{adminToken}}

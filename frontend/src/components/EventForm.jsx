@@ -13,8 +13,12 @@ function initialRegistrationMode(event) {
 
 // Create a new event, or edit one when the "event" prop is given.
 // G1 (Frank): every input has a real label (Field), so screen readers and voice control can find it.
+// Duplicate-event fix (Mihigo): once createEvent succeeds, savedId is stored in state so retrying a failed
+// poster upload reuses savedId without creating a second event or calling updateEvent.
 export default function EventForm({ event, onDone }) {
   const editing = Boolean(event);
+  const [savedId, setSavedId] = useState(event?.id ?? null);
+  const retryingPoster = !editing && savedId !== null;
   const [categories, setCategories] = useState([]);
   const [poster, setPoster] = useState(null);
   const [message, setMessage] = useState(null);
@@ -52,48 +56,80 @@ export default function EventForm({ event, onDone }) {
       categoryId: Number(form.categoryId),
       registrationMode: form.registrationMode,
     };
+
+    let id = savedId;
+
     try {
-      let id = event?.id;
-      if (editing) await updateEvent(id, body);
-      else id = (await createEvent(body)).id;
+      if (editing) {
+        id = event.id;
+        await updateEvent(event.id, body);
+      } else if (id === null) {
+        id = (await createEvent(body)).id;
+        setSavedId(id);
+      }
+    } catch (err) {
+      setMessage({ type: "error", text: err.message });
+      setBusy(false);
+      return;
+    }
+
+    try {
       if (poster) await uploadPoster(id, poster);
       onDone(editing ? "Event updated and sent for approval." : "Event created and sent for approval.");
     } catch (err) {
-      setMessage({ type: "error", text: err.message });
+      setMessage({
+        type: "error",
+        text: `The event was saved, but the poster could not be uploaded: ${err.message} Choose a valid image and retry poster upload.`,
+      });
     } finally {
       setBusy(false);
     }
   }
 
+  const submitLabel = busy
+    ? retryingPoster
+      ? "Uploading poster…"
+      : "Saving…"
+    : retryingPoster
+      ? "Retry poster upload"
+      : editing
+        ? "Save changes"
+        : "Create event";
+
   return (
     <div className="panel">
       <h2>{editing ? "Edit event" : "Create event"}</h2>
-      {editing && <p className="muted">Saving sends the event back to Pending for admin approval.</p>}
+      {retryingPoster && (
+        <p className="muted">
+          Your event has already been created (ID #{savedId}). Event details are locked, and only its poster can be retried from this screen.
+        </p>
+      )}
+      {event && <p className="muted">Saving sends the event back to Pending for admin approval.</p>}
       <Notice message={message} />
       <form onSubmit={handleSubmit}>
         <Field label="Title" required>
-          <input value={form.title} onChange={change("title")} maxLength={150} />
+          <input value={form.title} onChange={change("title")} maxLength={150} disabled={retryingPoster} />
         </Field>
         <Field label="Description" hint="What will happen, who it is for, what to bring." required>
-          <textarea value={form.description} onChange={change("description")} rows={4} />
+          <textarea value={form.description} onChange={change("description")} rows={4} disabled={retryingPoster} />
         </Field>
         <div className="row">
           <Field label="Date" required>
-            <input type="date" value={form.eventDate} onChange={change("eventDate")} />
+            <input type="date" value={form.eventDate} onChange={change("eventDate")} disabled={retryingPoster} />
           </Field>
           <Field label="Start time" required>
-            <input type="time" value={form.startTime} onChange={change("startTime")} />
+            <input type="time" value={form.startTime} onChange={change("startTime")} disabled={retryingPoster} />
           </Field>
         </div>
         <Field label="Venue" hint="For example: Main Auditorium, AUCA Church, Sports Ground" required>
-          <input value={form.venue} onChange={change("venue")} maxLength={150} />
+          <input value={form.venue} onChange={change("venue")} maxLength={150} disabled={retryingPoster} />
         </Field>
         <div className="row">
           <Field label="Capacity (seats)" required>
-            <input type="number" min="1" value={form.capacity} onChange={change("capacity")} />
+            <input type="number" min="1" value={form.capacity} onChange={change("capacity")} disabled={retryingPoster} />
           </Field>
           <Field label="Category" required>
-            <select value={form.categoryId} onChange={change("categoryId")}>
+            <select value={form.categoryId} onChange={change("categoryId")} disabled={retryingPoster}>
               <option value="">Choose a category</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -110,6 +146,7 @@ export default function EventForm({ event, onDone }) {
             value={form.registrationMode}
             onChange={change("registrationMode")}
             aria-describedby="registration-mode-help"
+            disabled={retryingPoster}
           >
             <option value="Open">
               Open — students can join immediately while seats are available
@@ -126,8 +163,8 @@ export default function EventForm({ event, onDone }) {
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPoster(e.target.files[0] ?? null)} />
         </Field>
         <div className="actions">
-          <button type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Create event"}</button>
-          {editing && (
+          <button type="submit" disabled={busy}>{submitLabel}</button>
+          {event && (
             <button type="button" className="secondary" onClick={() => onDone(null)}>
               Back
             </button>

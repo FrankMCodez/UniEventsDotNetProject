@@ -104,3 +104,61 @@ SELECT v.Name
 FROM (VALUES ('Academic'), ('Sports'), ('Spiritual'), ('Social'), ('Career')) AS v(Name)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Categories c WHERE c.Name = v.Name);
 GO
+
+-- ============================================================
+-- Activity logs (Uwera)
+-- One row per important application action.
+-- UserId becomes NULL if the associated user is deleted,
+-- preserving the historical activity record.
+-- ============================================================
+
+IF OBJECT_ID(N'dbo.ActivityLogs', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.ActivityLogs (
+        Id         bigint IDENTITY(1,1) NOT NULL,
+        UserId     int              NULL,
+        Action     nvarchar(50)     NOT NULL,
+        EntityType nvarchar(30)     NULL,
+        EntityId   int              NULL,
+        Details    nvarchar(400)    NULL,
+        IpAddress  nvarchar(45)     NULL,
+        CreatedAt  datetimeoffset(7) NOT NULL
+            CONSTRAINT DF_ActivityLogs_CreatedAt
+            DEFAULT (TODATETIMEOFFSET(SYSUTCDATETIME(), '+00:00')),
+
+        CONSTRAINT PK_ActivityLogs PRIMARY KEY (Id),
+        CONSTRAINT FK_ActivityLogs_Users
+            FOREIGN KEY (UserId)
+            REFERENCES dbo.Users (Id)
+            ON DELETE SET NULL
+    );
+END;
+GO
+
+-- Supports the admin dashboard's newest-first activity feed.
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.ActivityLogs')
+      AND name = N'IX_ActivityLogs_CreatedAt_Id'
+)
+BEGIN
+    CREATE INDEX IX_ActivityLogs_CreatedAt_Id
+    ON dbo.ActivityLogs (CreatedAt DESC, Id DESC)
+    INCLUDE (UserId, Action, EntityType, EntityId, Details);
+END;
+GO
+
+-- Supports activity history filtered by Action and ordered newest first.
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.ActivityLogs')
+      AND name = N'IX_ActivityLogs_Action_CreatedAt_Id'
+)
+BEGIN
+    CREATE INDEX IX_ActivityLogs_Action_CreatedAt_Id
+    ON dbo.ActivityLogs (Action, CreatedAt DESC, Id DESC)
+    INCLUDE (UserId, EntityType, EntityId, Details);
+END;
+GO
