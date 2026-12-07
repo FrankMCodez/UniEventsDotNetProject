@@ -26,3 +26,7 @@ appsettings.*.local.json
 # OS files
 Thumbs.db
 .DS_Store
+
+# Hosting (Frank): real production settings and the publish output are never committed
+deploy/appsettings.Production.json
+publish/

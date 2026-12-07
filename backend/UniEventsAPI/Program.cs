@@ -16,7 +16,12 @@ builder.Services.AddDbContext<ApiContext>((services, options) =>
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<MfaService>();
 builder.Services.AddScoped<OrganizerRequestService>();   // Mohammed (B3)
-builder.Services.AddDataProtection().SetApplicationName("UniEvents");
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("UniEvents");
+// Frank (hosting): on shared IIS hosting (MonsterASP.NET) keep the keys in a folder, otherwise they are lost when the
+// site restarts and saved MFA secrets can no longer be read. Set DataProtection:KeysFolder (e.g. App_Data/keys).
+string? keysFolder = builder.Configuration["DataProtection:KeysFolder"];
+if (!string.IsNullOrWhiteSpace(keysFolder))
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, keysFolder)));
 builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddScoped<ActivityService>();     // Uwera (E5)
@@ -85,4 +90,4 @@ app.MapFallbackToFile("index.html");
 app.Run();
 
 // Lets the automated tests (backend/UniEventsAPI.Tests) start the API in memory.
-public partial class Program { }
+public partial class Program { }
