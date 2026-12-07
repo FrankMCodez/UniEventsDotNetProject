@@ -1,5 +1,6 @@
 import "./SiteHeader.css";
 import ThemeToggle from "./ui/ThemeToggle";
+import AccountMenu from "./AccountMenu";
 
 // Top bar shown on every page. items = [[key, label], ...]
 export default function SiteHeader({ user, items, current, onNavigate, onSignIn, onLogout }) {
@@ -23,11 +24,9 @@ export default function SiteHeader({ user, items, current, onNavigate, onSignIn,
         </nav>
         <div className="site-user">
           <ThemeToggle />
+          {/* Frank: signed in -> avatar with the account menu (also has the switch and Sign out) */}
           {user ? (
-            <>
-              <span className="who">{user.fullName}<small>{user.role}</small></span>
-              <button type="button" className="btn-pill outline" onClick={onLogout}>Sign out</button>
-            </>
+            <AccountMenu user={user} onNavigate={onNavigate} onLogout={onLogout} />
           ) : (
             <button type="button" className="btn-pill" onClick={onSignIn}>Sign in</button>
           )}

@@ -1,0 +1,51 @@
+/* Frank - account menu and avatars */
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; font-weight: 700; letter-spacing: .02em;
+  color: #fff; background: var(--avatar-bg, #3b82f6); line-height: 1; user-select: none; }
+.avatar-ring-gold { box-shadow: 0 0 0 3px #f5c542; }
+.avatar-ring-silver { box-shadow: 0 0 0 3px #c7d2fe; }
+.avatar-ring-bronze { box-shadow: 0 0 0 3px #f08a4b; }
+
+.account { position: relative; }
+.account-button { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: #e8ecf8;
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; padding: 3px 10px 3px 3px; cursor: pointer; font: inherit; }
+.account-button:hover { background: rgba(255, 255, 255, .08); }
+.account-button[aria-expanded="true"] { background: rgba(255, 255, 255, .12); }
+.account-button[aria-expanded="true"] .account-caret { transform: rotate(180deg); }
+.account-caret { transition: transform .15s ease; }
+.account-button-name { font-weight: 600; font-size: 14px; }
+
+.account-panel { position: absolute; right: 0; top: calc(100% + 10px); width: 290px; z-index: 40;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow); padding: 14px; animation: account-in .14s ease-out; }
+.account-panel[hidden] { display: none; }
+@keyframes account-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.account-head { display: flex; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.account-head div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.account-head strong { font-size: 15px; }
+.account-head span { color: var(--text-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-head .role-chip { align-self: flex-start; margin-top: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px;
+  font-weight: 600; background: var(--info-bg); color: var(--info-fg); }
+.account-head .role-admin { background: var(--danger-bg); color: var(--danger-fg); }
+.account-head .role-organizer { background: var(--ok-bg); color: var(--ok-fg); }
+
+.account-links { list-style: none; margin: 8px 0; padding: 0; }
+.account-links button, .account-signout { width: 100%; text-align: left; background: transparent; color: var(--text);
+  border: 0; border-radius: 8px; padding: 9px 10px; cursor: pointer; font: inherit; font-size: 14px; }
+.account-links button:hover, .account-signout:hover { background: var(--surface-2); }
+.account-theme { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 4px; margin-bottom: 6px; }
+.account-theme .theme-switch { width: 100%; justify-content: flex-start; }
+.account-signout { display: flex; align-items: center; gap: 8px; color: var(--danger-fg); font-weight: 600; }
+.account-button:focus-visible, .account-links button:focus-visible, .account-signout:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .account-button-name, .account-caret { display: none; }
+  .account-button { padding: 2px; }
+  .account-panel { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
+}
+
+/* beat the global "button:hover:not(:disabled)" colour from index.css */
+.account-button:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.account-button[aria-expanded="true"]:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.account-links button:hover:not(:disabled), .account-signout:hover:not(:disabled) { background: var(--surface-2); }

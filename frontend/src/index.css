@@ -5,6 +5,7 @@ body {
   background: var(--bg); color: var(--text);
 }
 .app { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.app.app-wide { max-width: 1400px; padding: 20px 24px; } /* Frank: dashboards use the full width */
 header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .brand { color: var(--primary); margin: 8px 0; }
 h2 { color: var(--text); margin-top: 8px; }
