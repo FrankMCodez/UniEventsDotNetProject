@@ -190,6 +190,9 @@
 [data-theme="light"] .home .btn-soft { color: #1f3864; }
 [data-theme="light"] .home .btn-soft:hover:not(:disabled) { background: #c9d6f2; }
 [data-theme="light"] .home .btn-ghost { color: #8a5a00; border-color: #d9a640; }
+/* H3 (Lighthouse): keep dark text on gold buttons, and a readable gold on white */
+[data-theme="light"] .home .btn-primary { color: #0b1533; }
+[data-theme="light"] .home .site-footer .logo span { color: #8a5a00; }
 [data-theme="light"] .home .ticket-stub { border-left-color: #cfd6e6; }
 [data-theme="light"] .home .tile-foot, [data-theme="light"] .home .site-footer { border-color: #e4e8f1; }
 [data-theme="light"] .home .arrows button { color: #1d2433; border-color: #d9dfec; }

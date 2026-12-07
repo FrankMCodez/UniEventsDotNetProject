@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getOrganizerDashboard } from "../../services/DashboardService";
 import StatCard from "./StatCard";
-import StatusBadge from "../../ui/StatusBadge";
+import StatusBadge from "../ui/StatusBadge";
 import Notice from "../Notice";
 import "./dashboard.css";
 

@@ -1,6 +1,7 @@
 /* =====================================================================
    UniEvents - database setup (run once in SSMS)
-   - Creates the UniEventsDataB database and its 4 tables
+   - Creates the UniEventsDataB database and its 5 tables
+     (Users, Categories, Events, Registrations, ActivityLogs) and the speed indexes
    - Matches the UniEventsAPI models exactly:
        * Events.PosterPath exists (needed for poster uploads)
        * Registrations.RegisteredAt / CheckInTime are datetimeoffset
@@ -27,6 +28,7 @@ CREATE TABLE dbo.Users (
     LastTotpStep           bigint         NULL,
     OrganizerRequestStatus nvarchar(20)   NULL,
     OrganizerRequestedAt   datetimeoffset NULL,
+    OrganizerRequestReason nvarchar(500)  NULL,
     CONSTRAINT CK_Users_Role CHECK (Role IN ('Student', 'Organizer', 'Admin')),
     CONSTRAINT CK_Users_OrganizerRequestStatus CHECK (OrganizerRequestStatus IS NULL OR OrganizerRequestStatus IN ('Pending', 'Approved', 'Rejected'))
 );
@@ -72,6 +74,29 @@ CREATE TABLE dbo.Registrations (
     CONSTRAINT FK_Reg_Events FOREIGN KEY (EventId) REFERENCES dbo.Events (Id),
     CONSTRAINT CK_Reg_Status CHECK (Status IN ('Confirmed', 'Pending', 'Waitlisted', 'Rejected', 'Cancelled'))
 );
+GO
+
+-- E5 (Uwera): activity log - who did what, when, on which event or user, from which IP
+CREATE TABLE dbo.ActivityLogs (
+    Id          bigint IDENTITY(1,1) NOT NULL CONSTRAINT PK_ActivityLogs PRIMARY KEY,
+    UserId      int             NULL,
+    Action      nvarchar(50)    NOT NULL,
+    EntityType  nvarchar(30)    NULL,
+    EntityId    int             NULL,
+    Details     nvarchar(400)   NULL,
+    IpAddress   nvarchar(45)    NULL,
+    CreatedAt   datetimeoffset  NOT NULL CONSTRAINT DF_ActivityLogs_CreatedAt DEFAULT (SYSDATETIMEOFFSET()),
+    CONSTRAINT FK_ActivityLogs_Users FOREIGN KEY (UserId) REFERENCES dbo.Users (Id)
+);
+GO
+
+-- F3 (Uwera, Mihigo): indexes for the event feed, seat counts, dashboards and the activity log
+CREATE INDEX IX_Events_Status_Date     ON dbo.Events (Status, EventDate, StartTime);
+CREATE INDEX IX_Events_Organizer       ON dbo.Events (OrganizerId);
+CREATE INDEX IX_Reg_Event_Status       ON dbo.Registrations (EventId, Status) INCLUDE (RegisteredAt, CheckInTime);
+CREATE INDEX IX_ActivityLogs_CreatedAt ON dbo.ActivityLogs (CreatedAt DESC);
+CREATE INDEX IX_ActivityLogs_User      ON dbo.ActivityLogs (UserId, CreatedAt DESC);
+CREATE INDEX IX_ActivityLogs_Action    ON dbo.ActivityLogs (Action, CreatedAt DESC);
 GO
 
 INSERT INTO dbo.Categories (Name)
