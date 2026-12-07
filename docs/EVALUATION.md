@@ -81,12 +81,12 @@ The following changes are on main:
 
 **Results** (laptop, SQL Server Express, 10 runs per request)
 
-Request                            Total ms (avg) Server ms Database ms Size KB Compressed KB
--------                            -------------- --------- ----------- ------- -------------
-GET /api/events?page=1&pageSize=12              0         0           0     1.5             0
-GET /api/events?page=1&pageSize=50              0         0           0     1.5             0
-GET /api/categories                             0         0           0     0.1             0
-GET /openapi/v1.json                            0         0           0    68.4             0
+Request                            Total ms (avg) Server ms Database ms Size KB
+-------                            -------------- --------- ----------- -------
+GET /api/events?page=1&pageSize=12             72      38.2        30.3     1.5
+GET /api/events?page=1&pageSize=50           88.5        57        29.8     1.5
+GET /api/categories                            49      23.6         7.1     0.1
+GET /openapi/v1.json                         77.2      46.6           0    68.4
 
 Target: every request under 200 ms on a laptop. Conclusion: _(one sentence once measured)_
 
